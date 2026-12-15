@@ -1,0 +1,3651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>比得 Better｜留學生跨境匯款與學費支付平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --navy-900: #16263E;
+      --navy-800: #1D314F;
+      --cream-100: #F6F4F0;
+      --cream-200: #ECE7E0;
+      --gold-500: #D49A6A;
+    }
+    body {
+      font-family: 'Inter', 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans', 'Yu Gothic', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream-100);
+      color: #1D314F;
+      overflow-x: hidden;
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E5DFD7;
+      box-shadow: 0 4px 16px -4px rgba(29, 49, 79, 0.05);
+    }
+    .nav-pill-active {
+      background-color: #FFFFFF;
+      color: #1D314F;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .nav-pill-idle {
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .nav-pill-idle:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-[#1D314F] text-white sticky top-0 z-30 border-b border-[#D49A6A]/40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 relative">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-white/10 border border-[#D49A6A]/60 flex items-center justify-center">
+          <svg viewBox="0 0 48 48" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="20,6 6,12 20,18 34,12" fill="#D49A6A" stroke="#D49A6A" />
+            <path d="M11 14.5v5c0 2 4 3.8 9 3.8s9-1.8 9-3.8v-5" stroke="#F6F4F0" />
+            <circle cx="20" cy="28" r="11" stroke="#F6F4F0" />
+            <line x1="9" y1="28" x2="31" y2="28" stroke="#F6F4F0" />
+            <path d="M29 22l11-7m0 0h-6m6 0v6" stroke="#D49A6A" stroke-width="2.6" />
+            <rect x="25" y="30" width="17" height="11" rx="2" fill="#1D314F" stroke="#D49A6A" stroke-width="2.2" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="text-base sm:text-lg font-extrabold tracking-tight" data-i18n="brandName">比得 Better</span>
+          <span class="hidden lg:block text-[11px] text-slate-300" data-i18n="brandSubtitle">留學生跨境匯款與學費平台</span>
+        </div>
+      </div>
+
+      <!-- Desktop 4-Module Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-[#16263E] p-1 rounded-xl">
+        <button type="button" data-tab="recommend" data-i18n="navRecommend" class="main-tab-btn nav-pill-active px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold transition whitespace-nowrap">智慧匯款推薦</button>
+        <button type="button" data-tab="tuition" data-i18n="navTuition" class="main-tab-btn nav-pill-idle px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">學費助手</button>
+        <button type="button" data-tab="tracking" data-i18n="navTracking" class="main-tab-btn nav-pill-idle px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">金流追蹤中心</button>
+        <button type="button" data-tab="budget" data-i18n="navBudget" class="main-tab-btn nav-pill-idle px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">資金管理</button>
+      </nav>
+
+      <!-- Right Actions: Language Switcher + Bell Popover Trigger + Account Auth -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Switcher (繁中 / EN / 日本語) -->
+        <div class="flex items-center bg-[#16263E] p-0.5 rounded-lg border border-white/10" role="group" aria-label="Language Switcher">
+          <button type="button" data-lang="zh-TW" class="lang-btn px-2 py-1 rounded-md text-[11px] font-bold transition bg-white text-[#1D314F]">繁中</button>
+          <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-300 hover:text-white">EN</button>
+          <button type="button" data-lang="ja" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-300 hover:text-white">日本語</button>
+        </div>
+
+        <!-- Notification Bell Wrapper -->
+        <div class="relative" id="bellPopoverWrapper">
+          <button id="toggleBellPopoverBtn" type="button" class="relative p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" data-i18n-title="notifCenter" title="通知中心">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="unreadNotifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-[#D49A6A] text-[#16263E] flex items-center justify-center">3</span>
+          </button>
+
+          <!-- Floating Notification Window -->
+          <div id="bellPopoverPanel" class="hidden absolute right-0 mt-2.5 w-80 sm:w-96 bg-white text-[#1D314F] rounded-2xl border border-[#E5DFD7] shadow-2xl z-50 overflow-hidden">
+            <div class="px-4 py-3 bg-[#F6F4F0] border-b border-[#E5DFD7] flex items-center justify-between">
+              <span class="font-extrabold text-sm text-[#1D314F]" data-i18n="notifCenter">通知中心</span>
+            </div>
+            <!-- 4 Categories: 全部 / 延遲提醒 / 金流進度 / 換匯計畫 -->
+            <div id="bellCategoryTabs" class="px-3 py-2 border-b border-slate-100 grid grid-cols-4 gap-1 bg-white">
+              <button type="button" data-bcat="ALL" data-i18n="bellAll" class="bell-cat-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#1D314F] text-white">全部</button>
+              <button type="button" data-bcat="DELAY" data-i18n="bellDelay" class="bell-cat-btn py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F4F0] text-slate-600">延遲提醒</button>
+              <button type="button" data-bcat="PROGRESS" data-i18n="bellProgress" class="bell-cat-btn py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F4F0] text-slate-600">金流進度</button>
+              <button type="button" data-bcat="FX_PLAN" data-i18n="bellFxPlan" class="bell-cat-btn py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F4F0] text-slate-600">換匯計畫</button>
+            </div>
+            <div id="bellNotifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- Account Auth Area -->
+        <div id="headerAuthArea" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div class="md:hidden border-t border-white/10 bg-[#16263E] px-3 py-2 grid grid-cols-4 gap-1">
+      <button type="button" data-tab="recommend" data-i18n="navRecommendMobile" class="main-tab-btn-mobile nav-pill-active py-1.5 rounded-lg text-xs font-bold transition text-center">匯款推薦</button>
+      <button type="button" data-tab="tuition" data-i18n="navTuitionMobile" class="main-tab-btn-mobile nav-pill-idle py-1.5 rounded-lg text-xs font-semibold transition text-center">學費助手</button>
+      <button type="button" data-tab="tracking" data-i18n="navTrackingMobile" class="main-tab-btn-mobile nav-pill-idle py-1.5 rounded-lg text-xs font-semibold transition text-center">金流追蹤</button>
+      <button type="button" data-tab="budget" data-i18n="navBudgetMobile" class="main-tab-btn-mobile nav-pill-idle py-1.5 rounded-lg text-xs font-semibold transition text-center">資金管理</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: 智慧匯款推薦                                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-recommend" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Input Panel -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h1 class="text-base font-extrabold text-[#1D314F]" data-i18n="m1Title">匯款條件與試算</h1>
+              <span class="text-[11px] text-slate-400" data-i18n="m1RateDate">2026/12/11 匯率</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-[#F6F4F0] p-1 rounded-xl">
+              <button type="button" id="dirOutboundBtn" data-i18n="m1DirOutbound" class="py-2 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white">台灣匯出海外</button>
+              <button type="button" id="dirInboundBtn" data-i18n="m1DirInbound" class="py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]">海外匯入台灣</button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5" data-i18n="m1PurposeLabel">匯款用途</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="purposeTuitionBtn" data-i18n="m1PurposeTuition" class="py-2 rounded-xl text-xs font-bold border transition bg-[#D49A6A]/20 text-[#1D314F] border-[#D49A6A]">學費 / 校方住宿</button>
+                <button type="button" id="purposeLivingBtn" data-i18n="m1PurposeLiving" class="py-2 rounded-xl text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">生活費 / 房租</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="calcCurrencySelect" id="currencySelectLabel" class="block text-xs font-semibold text-slate-500 mb-1.5" data-i18n="m1CurrencyOutbound">目標外幣幣別</label>
+              <select id="calcCurrencySelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-[#1D314F] bg-white focus:outline-none focus:border-[#1D314F]"></select>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <div class="grid grid-cols-2 gap-1 bg-[#F6F4F0] p-1 rounded-xl">
+                <button type="button" id="modeReceiveExactBtn" data-i18n="m1ModeReceiveExact" class="py-1.5 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white">指定實收金額</button>
+                <button type="button" id="modeSendFixedBtn" data-i18n="m1ModeSendFixed" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]">固定匯出金額</button>
+              </div>
+              <div>
+                <label for="calcAmountInput" id="calcAmountLabel" class="block text-xs font-semibold text-slate-500 mb-1">收款方實收金額 (USD)</label>
+                <div class="relative">
+                  <input type="number" id="calcAmountInput" value="12500" min="10" step="100" class="w-full rounded-xl border border-slate-300 focus:border-[#1D314F] px-3.5 py-2.5 pr-16 text-lg font-extrabold text-[#1D314F] focus:outline-none" />
+                  <span id="calcAmountUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold px-2 py-0.5 rounded bg-[#ECE7E0] text-[#1D314F]">USD</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2" id="quickAmountChips"></div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-semibold text-slate-500" data-i18n="m1QualTitle">個人具備資格（篩選可用管道）</div>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="qualTwBank" checked class="rounded text-[#1D314F]" />
+                <span data-i18n="m1QualTwBank">持有台灣本地銀行帳戶</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="qualForeignBank" class="rounded text-[#1D314F]" />
+                <span data-i18n="m1QualForeignBank">持有海外當地銀行帳戶 / 外幣餘額</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="qualResidency" class="rounded text-[#1D314F]" />
+                <span data-i18n="m1QualResidency">持有當地有效居留證 / 在台居留證</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#1D314F] text-white p-4 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#F5D0B0]">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span data-i18n="m1RiskBoxTitle">匯款風險提醒</span>
+            </div>
+            <ul id="dynamicRiskTipsList" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></ul>
+          </div>
+        </div>
+
+        <!-- Right Results Panel -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex rounded-xl bg-white p-1 border border-[#E5DFD7] gap-1">
+              <button type="button" data-priority="TUITION_SAFE" data-i18n="m1PrioritySafe" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white">足額最穩妥</button>
+              <button type="button" data-priority="COST" data-i18n="m1PriorityCost" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-50">總成本最低</button>
+              <button type="button" data-priority="SPEED" data-i18n="m1PrioritySpeed" class="priority-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-50">最快到帳</button>
+            </div>
+          </div>
+
+          <!-- Cost Breakdown Chart placed ABOVE all channel cards -->
+          <div class="card-surface rounded-2xl p-5">
+            <div class="text-sm font-bold text-[#1D314F] mb-1" data-i18n="m1ChartTitle">各方案額外成本比較（新台幣 TWD）</div>
+            <p class="text-xs text-slate-500 mb-3" data-i18n="m1ChartSub">比較帳面手續費與隱含匯差／中轉內扣成本</p>
+            <div class="relative h-56 w-full">
+              <canvas id="costBreakdownChart"></canvas>
+            </div>
+          </div>
+
+          <div id="topRecommendationBanner" class="rounded-2xl bg-gradient-to-r from-[#1D314F] to-[#294369] text-white p-5 flex flex-wrap items-center justify-between gap-4"></div>
+
+          <div id="channelCardsContainer" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: 學費助手                                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-tuition" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: 查詢學校收款資料 & 繳納步驟 -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-[#1D314F]" data-i18n="m2LookupTitle">查詢學校收款資料</h2>
+              <div class="flex items-center gap-1 flex-wrap" id="schoolCountryFilters">
+                <button type="button" data-country="ALL" data-i18n="countryALL" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1D314F] text-white">全部</button>
+                <button type="button" data-country="US" data-i18n="countryUS" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600">美國</button>
+                <button type="button" data-country="CA" data-i18n="countryCA" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600">加拿大</button>
+                <button type="button" data-country="GB" data-i18n="countryGB" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600">英國</button>
+                <button type="button" data-country="JP" data-i18n="countryJP" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600">日本</button>
+                <button type="button" data-country="TW" data-i18n="countryTW" class="school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600">台灣</button>
+              </div>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="schoolSearchInput" data-i18n-placeholder="m2SearchPlaceholder" placeholder="輸入學校名稱篩選（例如：柏克萊、北科大、早稻田）..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D314F]" />
+            </div>
+
+            <!-- Selectable School Buttons -->
+            <div id="schoolSelectorList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+            <!-- Single Selected School Receiving Info + Payment Steps -->
+            <div id="selectedSchoolContainer"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: [核對學號、金額與幣別] & [學費銷帳查詢提醒] -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Card A -->
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#1D314F]" data-i18n="m2PortalCardTitle">核對學號、金額與幣別</h2>
+              <p class="text-xs text-slate-500 mt-1" data-i18n="m2PortalCardSub">選擇學校後前往該校官方繳費系統登入查詢帳單，個人學號與身分資料直接於校方網站輸入，本平台不留存個資。</p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="portalLookupSchoolSelect" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="m2SelectSchoolLabel">選擇或搜尋學校</label>
+                <select id="portalLookupSchoolSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-[#1D314F] bg-white focus:outline-none focus:border-[#1D314F]"></select>
+              </div>
+
+              <button type="button" id="queryTuitionPortalBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="external-link" class="w-4 h-4 text-[#D49A6A]"></i>
+                <span data-i18n="m2OpenPortalBtn">查詢並開啟該校官方學費系統</span>
+              </button>
+
+              <div id="portalLookupResultBox" class="rounded-xl bg-[#F6F4F0] p-3.5 border border-[#E5DFD7] text-xs space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Card B -->
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#1D314F]" data-i18n="m2TimelineCardTitle">學費銷帳查詢提醒</h2>
+            </div>
+
+            <div class="flex gap-2">
+              <select id="timelineLookupSchoolSelect" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-[#1D314F] bg-white focus:outline-none focus:border-[#1D314F]"></select>
+              <button type="button" id="queryTimelineBtn" data-i18n="m2QueryTimelineBtn" class="px-4 py-2 rounded-xl bg-[#D49A6A] hover:bg-[#c38858] text-[#16263E] font-bold text-xs sm:text-sm shrink-0 transition">
+                查詢時程
+              </button>
+            </div>
+
+            <div id="timelineLookupResultBox" class="hidden rounded-xl bg-[#F6F4F0] p-4 border border-[#E5DFD7] space-y-3 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: 金流追蹤中心                                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-tracking" class="tab-panel hidden space-y-6">
+      <div id="trackingAuthGate" class="hidden"></div>
+
+      <div id="trackingMainContent" class="card-surface rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-[#1D314F]" data-i18n="m3Title">匯款／收款紀錄</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#F6F4F0] text-slate-600 text-[11px] font-semibold border border-[#E5DFD7]" data-i18n="m3AccountBadge">
+              美國留學帳戶（加州大學柏克萊分校 UC Berkeley）
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="historyStatusFilter" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-[#1D314F] bg-white"></select>
+            <button type="button" id="syncTrackingApiBtn" class="px-3 py-1.5 rounded-xl bg-[#F6F4F0] hover:bg-[#ECE7E0] text-[#1D314F] font-bold text-xs inline-flex items-center gap-1.5 transition border border-[#E5DFD7]">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span data-i18n="m3SyncBtn">同步最新狀態</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Accordion List -->
+        <div id="unifiedTxAccordionList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: 資金管理                                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-budget" class="tab-panel hidden space-y-6">
+      <div id="budgetAuthGate" class="hidden"></div>
+
+      <div id="budgetMainContent" class="space-y-6">
+        <!-- Section 1: Open Banking Bound Bank Accounts -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-base sm:text-lg font-extrabold text-[#1D314F]" data-i18n="m4BankTitle">已綁定銀行帳戶餘額</h1>
+            <button type="button" id="openBindBankModalBtn" class="px-3.5 py-2 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-[#D49A6A]"></i>
+              <span data-i18n="m4BindBankBtn">新增綁定銀行</span>
+            </button>
+          </div>
+
+          <div id="boundBanksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Section 2 + 3: Checkable Reserve Calculator & Target Rate Alerts -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left 7 Cols -->
+          <div class="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-6 space-y-5">
+            <h2 class="text-base font-extrabold text-[#1D314F]" data-i18n="m4ReserveTitle">預留支出扣除與可用閒錢試算</h2>
+
+            <!-- Live Equation Summary Banner -->
+            <div id="idleMoneySummaryCard" class="rounded-2xl bg-[#1D314F] text-white p-4 sm:p-5 space-y-3"></div>
+
+            <!-- Add New Planned Item -->
+            <div class="p-3.5 rounded-xl bg-[#F6F4F0] border border-[#E5DFD7] space-y-2.5">
+              <div class="text-xs font-bold text-[#1D314F]" data-i18n="m4AddReserveHeading">新增預留支出項目</div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="text" id="reserveTitleInput" data-i18n-placeholder="m4ReserveTitlePlaceholder" placeholder="項目名稱（如：下學期宿舍費、返台機票）" class="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#1D314F]" />
+                <select id="reserveCurrencyInput" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-[#1D314F] bg-white"></select>
+                <input type="number" id="reserveAmountInput" data-i18n-placeholder="m4ReserveAmountPlaceholder" placeholder="金額" min="1" value="1500" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-bold text-[#1D314F] bg-white" />
+                <button type="button" id="addReserveItemBtn" data-i18n="m4AddBtn" class="sm:col-span-2 py-2 px-3 rounded-lg bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-xs transition">
+                  新增
+                </button>
+              </div>
+            </div>
+
+            <!-- Checkable Reserve Items List -->
+            <div id="reserveChecklistContainer" class="space-y-2"></div>
+          </div>
+
+          <!-- Right 5 Cols: Target Exchange Rate Alerts -->
+          <div class="lg:col-span-5 card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-[#1D314F]" data-i18n="m4FxPlanTitle">目標匯率提醒與換匯計畫</h2>
+              <button type="button" id="simulateRateHitBtn" data-i18n="m4SimPushBtn" class="px-2 py-0.5 rounded text-[11px] text-slate-400 hover:text-[#1D314F] hover:bg-slate-100 border border-dashed border-slate-300 transition shrink-0">測試到價推播</button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <select id="alertCurrencySelect" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-[#1D314F] bg-[#F6F4F0]"></select>
+                <div id="currentSpotRateBadge" class="text-xs font-bold text-[#1D314F]">即期賣出：33.165</div>
+              </div>
+              <div class="relative h-40 w-full bg-[#F6F4F0]/60 rounded-xl p-2">
+                <canvas id="rateTrendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#F6F4F0] border border-[#E5DFD7] space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="targetRateInput" class="block text-[11px] text-slate-500 mb-0.5" data-i18n="m4TargetRateLabel">目標即期匯率 (TWD)</label>
+                  <input type="number" id="targetRateInput" step="0.001" value="32.950" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-[#1D314F] bg-white" />
+                </div>
+                <div>
+                  <label for="targetRateNoteInput" class="block text-[11px] text-slate-500 mb-0.5" data-i18n="m4TargetNoteLabel">換匯計畫備註</label>
+                  <input type="text" id="targetRateNoteInput" data-i18n-placeholder="m4TargetNotePlaceholder" placeholder="如：換美金存台銀外幣戶" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+              </div>
+              <button type="button" id="addRateAlertBtn" data-i18n="m4AddRateAlertBtn" class="w-full py-2 rounded-lg bg-[#D49A6A] hover:bg-[#c38858] text-[#16263E] font-bold text-xs transition">
+                ＋ 建立目標匯率提醒
+              </button>
+            </div>
+
+            <div id="rateAlertsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-[#E5DFD7] bg-white/70 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span class="font-semibold text-[#1D314F]" data-i18n="footerBrand">比得 Better｜留學生跨境匯款與學費支付比較平台</span>
+      <span data-i18n="footerRateRef">匯率與銀行費率基準：2026/12/11 牌告即期與市場中間價</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: 比得平台帳號登入 Modal                                        -->
+  <!-- ===================================================================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden border border-[#E5DFD7] shadow-2xl">
+      <div class="bg-[#1D314F] text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-sm" data-i18n="loginModalTitle">登入比得 Better 帳號</h3>
+        <button type="button" id="closeLoginModalBtn" class="p-1 rounded-lg hover:bg-white/15 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-slate-600 leading-relaxed" data-i18n="loginModalDesc">登入比得個人帳號以同步您已授權綁定的多家銀行餘額、金流追蹤紀錄與換匯提醒。</p>
+        <div>
+          <label for="loginEmailInput" class="block font-semibold text-slate-600 mb-1" data-i18n="loginEmailLabel">電子郵件帳號</label>
+          <input type="email" id="loginEmailInput" value="xiaoxin.chen@berkeley.edu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-[#1D314F]" />
+        </div>
+        <div>
+          <label for="loginNameInput" class="block font-semibold text-slate-600 mb-1" data-i18n="loginNameLabel">顯示名稱</label>
+          <input type="text" id="loginNameInput" value="陳小新" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-[#1D314F]" />
+        </div>
+        <button type="button" id="confirmLoginSubmitBtn" data-i18n="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-sm transition">
+          登入帳號
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Open Banking OAuth 2.0 新增綁定銀行 Modal                     -->
+  <!-- ===================================================================== -->
+  <div id="bindBankModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden border border-[#E5DFD7] shadow-2xl">
+      <div class="bg-[#1D314F] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#D49A6A]"></i>
+          <h3 class="font-bold text-sm" data-i18n="bindModalTitle">Open Banking 銀行帳戶唯讀授權綁定</h3>
+        </div>
+        <button type="button" id="closeBindBankModalBtn" class="p-1 rounded-lg hover:bg-white/15 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="p-3 rounded-xl bg-[#F6F4F0] text-slate-600 leading-relaxed" data-i18n="bindModalDesc">
+          選擇銀行後將透過 OAuth 2.0 授權取得「存款餘額與匯款狀態唯讀權限 (Read-only)」。比得不會經手或儲存您的網路銀行密碼，且您可隨時解除綁定。
+        </div>
+
+        <div>
+          <label for="oauthBankSelect" class="block font-semibold text-slate-600 mb-1" data-i18n="bindSelectLabel">選擇欲授權連結的銀行機構</label>
+          <select id="oauthBankSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-[#1D314F] bg-white"></select>
+        </div>
+
+        <label class="flex items-start gap-2 text-slate-700 cursor-pointer">
+          <input type="checkbox" id="oauthConsentCheck" checked class="mt-0.5 rounded text-[#1D314F]" />
+          <span data-i18n="bindConsentText">本人同意授權比得 Better 以唯讀方式同步上述銀行之帳戶餘額資訊。</span>
+        </label>
+
+        <button type="button" id="confirmBindBankBtn" data-i18n="bindSubmitBtn" class="w-full py-2.5 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-sm transition">
+          前往銀行端完成授權並綁定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: 匯款摘要憑證 Modal                                            -->
+  <!-- ===================================================================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden border border-[#E5DFD7] shadow-2xl">
+      <div class="bg-[#1D314F] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm" data-i18n="receiptModalTitle">交易摘要憑證</h3>
+        <button type="button" id="closeReceiptModalBtn" class="p-1 rounded-lg hover:bg-white/15 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="receiptModalBody" class="p-5 space-y-3 text-xs"></div>
+      <div class="px-5 py-3 bg-[#F6F4F0] border-t border-[#E5DFD7] flex justify-end">
+        <button type="button" id="copyReceiptTextBtn" data-i18n="receiptCopyBtn" class="px-3.5 py-2 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-xs">
+          複製憑證摘要
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TRILINGUAL I18N DICTIONARY (繁體中文 / English / 日本語)
+    // =========================================================================
+    const I18N = {
+      'zh-TW': {
+        htmlLang: 'zh-Hant',
+        pageTitle: '比得 Better｜留學生跨境匯款與學費支付平台',
+        brandName: '比得 Better',
+        brandSubtitle: '留學生跨境匯款與學費平台',
+        navRecommend: '智慧匯款推薦',
+        navTuition: '學費助手',
+        navTracking: '金流追蹤中心',
+        navBudget: '資金管理',
+        navRecommendMobile: '匯款推薦',
+        navTuitionMobile: '學費助手',
+        navTrackingMobile: '金流追蹤',
+        navBudgetMobile: '資金管理',
+        notifCenter: '通知中心',
+        bellAll: '全部',
+        bellDelay: '延遲提醒',
+        bellProgress: '金流進度',
+        bellFxPlan: '換匯計畫',
+        authLogout: '登出',
+        authLogin: '登入帳號',
+        bellGuestText: '登入比得帳號以接收個人匯款進度、延遲預警與換匯到價通知。',
+        bellLoginNow: '立即登入',
+        bellEmpty: '此分類目前沒有通知訊息',
+        m1Title: '匯款條件與試算',
+        m1RateDate: '2026/12/11 匯率',
+        m1DirOutbound: '台灣匯出海外',
+        m1DirInbound: '海外匯入台灣',
+        m1PurposeLabel: '匯款用途',
+        m1PurposeTuition: '學費 / 校方住宿',
+        m1PurposeLiving: '生活費 / 房租',
+        m1CurrencyOutbound: '目標外幣幣別',
+        m1CurrencyInbound: '海外匯出原幣別',
+        m1ModeReceiveExact: '指定實收金額',
+        m1ModeSendFixed: '固定匯出金額',
+        m1QualTitle: '個人具備資格（篩選可用管道）',
+        m1QualTwBank: '持有台灣本地銀行帳戶',
+        m1QualForeignBank: '持有海外當地銀行帳戶 / 外幣餘額',
+        m1QualResidency: '持有當地有效居留證 / 在台居留證',
+        m1RiskBoxTitle: '匯款風險提醒',
+        m1PrioritySafe: '足額最穩妥',
+        m1PriorityCost: '總成本最低',
+        m1PrioritySpeed: '最快到帳',
+        m1ChartTitle: '各方案額外成本比較（新台幣 TWD）',
+        m1ChartSub: '比較帳面手續費與隱含匯差／中轉內扣成本',
+        m1ChartLabelFee: '手續費 / 郵電費',
+        m1ChartLabelSpread: '隱含匯差＋中轉扣費',
+        m1NoOptions: '目前條件下無符合管道，請調整左側資格選項或匯款用途。',
+        m1BestBadge: '最佳推薦方案',
+        m1RecommendedTag: '推薦',
+        m1RateLabel: '匯率',
+        m1FeeLabel: '手續費',
+        m1SpreadLabel: '匯差/中轉',
+        m1RiskLow: '低風險',
+        m1RiskMed: '留意規範',
+        m1RiskHigh: '高風險',
+        m1RiskHide: '收合風險說明 ▲',
+        m1RiskShow: '查看風險與注意事項 ▼',
+        m1ShortPayTag: '（未足額）',
+        m2LookupTitle: '查詢學校收款資料',
+        countryALL: '全部',
+        countryUS: '美國',
+        countryCA: '加拿大',
+        countryGB: '英國',
+        countryJP: '日本',
+        countryTW: '台灣',
+        m2SearchPlaceholder: '輸入學校名稱篩選（例如：柏克萊、北科大、早稻田）...',
+        m2NoSchools: '查無符合條件的學校',
+        m2PromptSelectSchool: '請點選上方任一間學校，以檢視該校收款資料、官方網頁連結與繳費步驟',
+        m2CurrencyBadge: '計價幣別',
+        m2CopyBtn: '複製資料',
+        m2PayeeLabel: '受款機構與收款方式',
+        m2PortalEntryLabel: '學費繳納系統入口',
+        m2WarningPrefix: '提醒：',
+        m2OfficialLinksLabel: '官方查證連結：',
+        m2SopTitle: '學費繳納步驟',
+        m2PortalCardTitle: '核對學號、金額與幣別',
+        m2PortalCardSub: '選擇學校後前往該校官方繳費系統登入查詢帳單，個人學號與身分資料直接於校方網站輸入，本平台不留存個資。',
+        m2SelectSchoolLabel: '選擇或搜尋學校',
+        m2OpenPortalBtn: '查詢並開啟該校官方學費系統',
+        m2BillCurrency: '帳單幣別',
+        m2OpenNewTab: '新分頁開啟',
+        m2TimelineCardTitle: '學費銷帳查詢提醒',
+        m2QueryTimelineBtn: '查詢時程',
+        m2TimelineHeaderSuffix: '｜匯款與銷帳時程',
+        m2Step1Label: '1. 預估跨境匯款 / 平台轉帳時間',
+        m2Step2Label: '2. 學校入帳與系統銷帳所需時間',
+        m2Step3Label: '3. 該校學費繳納截止時間',
+        m3Title: '匯款／收款紀錄',
+        m3AccountBadge: '美國留學帳戶（加州大學柏克萊分校 UC Berkeley）',
+        m3SyncBtn: '同步最新狀態',
+        m3FilterAll: '全部狀態',
+        m3FilterProcessing: '處理中',
+        m3FilterDelayed: '延遲',
+        m3FilterCompleted: '已完成',
+        m3EmptyTx: '目前篩選狀態下沒有匯款或收款紀錄',
+        m3TxNo: '單號',
+        m3EquivTwd: '折合 NT$',
+        m3ChannelLabel: '管道：',
+        m3EtaLabel: '預計到帳：',
+        m3SimAdvanceBtn: '模擬推進進度',
+        m3ViewReceiptBtn: '檢視憑證',
+        m3DelayPrefix: '延遲說明：',
+        m3RelatedNotifs: '相關通知',
+        m3NoTxNotifs: '目前尚無此筆交易的通知紀錄',
+        m3Stages: ['已送出', '匯出審核', '跨境清算', '入帳銷帳'],
+        m4BankTitle: '已綁定銀行帳戶餘額',
+        m4BindBankBtn: '新增綁定銀行',
+        m4UnbindBtn: '解除綁定',
+        m4DepositSuffix: '存款',
+        m4EquivApprox: '約合 NT$',
+        m4ReserveTitle: '預留支出扣除與可用閒錢試算',
+        m4AddReserveHeading: '新增預留支出項目',
+        m4ReserveTitlePlaceholder: '項目名稱（如：下學期宿舍費、返台機票）',
+        m4ReserveAmountPlaceholder: '金額',
+        m4AddBtn: '新增',
+        m4SumAssets: '各銀行帳戶總和 (折合台幣)',
+        m4SumReservePrefix: '減：已勾選預留支出',
+        m4SumItemsUnit: '項',
+        m4SumShortfall: '目前預留資金缺口',
+        m4SumIdle: '扣除後可用閒錢',
+        m4ShortfallTag: '不足 ',
+        m4ShortfallHint: '提醒：勾選的預留支出已超過目前綁定帳戶總餘額，建議提前補足資金。',
+        m4IdleHint: '扣除勾選的學費與必要開銷後，您仍可自由運用的充裕資金：',
+        m4IdleUsdApprox: '約合美金 USD',
+        m4DeleteTitle: '刪除項目',
+        m4FxPlanTitle: '目標匯率提醒與換匯計畫',
+        m4SimPushBtn: '測試到價推播',
+        m4SpotSellPrefix: '即期賣出：',
+        m4TargetRateLabel: '目標即期匯率 (TWD)',
+        m4TargetNoteLabel: '換匯計畫備註',
+        m4TargetNotePlaceholder: '如：換美金存台銀外幣戶',
+        m4AddRateAlertBtn: '＋ 建立目標匯率提醒',
+        m4AlertHitTag: '✓ 已達目標價',
+        m4DefaultAlertNote: '分批換匯存入外幣戶',
+        footerBrand: '比得 Better｜留學生跨境匯款與學費支付比較平台',
+        footerRateRef: '匯率與銀行費率基準：2026/12/11 牌告即期與市場中間價',
+        loginModalTitle: '登入比得 Better 帳號',
+        loginModalDesc: '登入比得個人帳號以同步您已授權綁定的多家銀行餘額、金流追蹤紀錄與換匯提醒。',
+        loginEmailLabel: '電子郵件帳號',
+        loginNameLabel: '顯示名稱',
+        loginSubmitBtn: '登入帳號',
+        bindModalTitle: 'Open Banking 銀行帳戶唯讀授權綁定',
+        bindModalDesc: '選擇銀行後將透過 OAuth 2.0 授權取得「存款餘額與匯款狀態唯讀權限 (Read-only)」。比得不會經手或儲存您的網路銀行密碼，且您可隨時解除綁定。',
+        bindSelectLabel: '選擇欲授權連結的銀行機構',
+        bindConsentText: '本人同意授權比得 Better 以唯讀方式同步上述銀行之帳戶餘額資訊。',
+        bindSubmitBtn: '前往銀行端完成授權並綁定',
+        receiptModalTitle: '交易摘要憑證',
+        receiptCopyBtn: '複製憑證摘要',
+        receiptFieldId: '交易單號',
+        receiptFieldType: '類型與用途',
+        receiptFieldRecipient: '對象',
+        receiptFieldChannel: '匯款管道',
+        receiptFieldAmount: '交易金額',
+        receiptFieldTwd: '折合新台幣 (含費)',
+        gateTitlePrefix: '請先登入比得帳號以使用「',
+        gateTitleSuffix: '」',
+        gateDesc: '登入後即可檢視您透過 Open Banking 與外部追蹤碼授權連結的匯款／收款進度與跨行帳戶資產試算。',
+        gateBtn: '登入比得帳號'
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'Better｜International Student Remittance & Tuition Comparison',
+        brandName: 'Better',
+        brandSubtitle: 'Student Cross-Border Remittance & Tuition',
+        navRecommend: 'Smart Remittance',
+        navTuition: 'Tuition Assistant',
+        navTracking: 'Cash Flow Tracker',
+        navBudget: 'Fund Management',
+        navRecommendMobile: 'Remittance',
+        navTuitionMobile: 'Tuition',
+        navTrackingMobile: 'Tracking',
+        navBudgetMobile: 'Funds',
+        notifCenter: 'Notifications',
+        bellAll: 'All',
+        bellDelay: 'Delay Alerts',
+        bellProgress: 'Progress',
+        bellFxPlan: 'FX Plan',
+        authLogout: 'Log Out',
+        authLogin: 'Log In',
+        bellGuestText: 'Log in to receive remittance progress, delay alerts, and FX rate notifications.',
+        bellLoginNow: 'Log In Now',
+        bellEmpty: 'No notifications in this category',
+        m1Title: 'Remittance Calculator',
+        m1RateDate: 'Rates as of 2026/12/11',
+        m1DirOutbound: 'Taiwan → Overseas',
+        m1DirInbound: 'Overseas → Taiwan',
+        m1PurposeLabel: 'Purpose',
+        m1PurposeTuition: 'Tuition / Housing',
+        m1PurposeLiving: 'Living / Rent',
+        m1CurrencyOutbound: 'Target Foreign Currency',
+        m1CurrencyInbound: 'Source Foreign Currency',
+        m1ModeReceiveExact: 'Exact Net Received',
+        m1ModeSendFixed: 'Fixed Send Budget',
+        m1QualTitle: 'Eligibility (Filter Available Channels)',
+        m1QualTwBank: 'Hold a Taiwan local bank account',
+        m1QualForeignBank: 'Hold an overseas bank account / FX balance',
+        m1QualResidency: 'Hold valid local residency / Taiwan ARC',
+        m1RiskBoxTitle: 'Remittance Risk Reminders',
+        m1PrioritySafe: 'Safest Full Arrival',
+        m1PriorityCost: 'Lowest Total Cost',
+        m1PrioritySpeed: 'Fastest Arrival',
+        m1ChartTitle: 'Extra Cost Comparison by Channel (TWD)',
+        m1ChartSub: 'Comparing upfront transfer fees vs. hidden FX spread & intermediary deductions',
+        m1ChartLabelFee: 'Transfer / Cable Fee',
+        m1ChartLabelSpread: 'FX Spread + Intermediary Fee',
+        m1NoOptions: 'No eligible channels under current filters. Adjust eligibility or purpose on the left.',
+        m1BestBadge: 'Top Recommendation',
+        m1RecommendedTag: 'Best',
+        m1RateLabel: 'Rate',
+        m1FeeLabel: 'Fee',
+        m1SpreadLabel: 'Spread/Interm.',
+        m1RiskLow: 'Low Risk',
+        m1RiskMed: 'Check Rules',
+        m1RiskHigh: 'High Risk',
+        m1RiskHide: 'Hide Risk Notes ▲',
+        m1RiskShow: 'View Risks & Notes ▼',
+        m1ShortPayTag: ' (Shortfall)',
+        m2LookupTitle: 'School Payment Details',
+        countryALL: 'All',
+        countryUS: 'USA',
+        countryCA: 'Canada',
+        countryGB: 'UK',
+        countryJP: 'Japan',
+        countryTW: 'Taiwan',
+        m2SearchPlaceholder: 'Search school name (e.g., Berkeley, NTUT, Waseda)...',
+        m2NoSchools: 'No matching schools found',
+        m2PromptSelectSchool: 'Select a school above to view receiving details, official links, and payment steps.',
+        m2CurrencyBadge: 'Currency',
+        m2CopyBtn: 'Copy Info',
+        m2PayeeLabel: 'Beneficiary & Payment Method',
+        m2PortalEntryLabel: 'Official Payment Portal',
+        m2WarningPrefix: 'Note: ',
+        m2OfficialLinksLabel: 'Official Reference Links:',
+        m2SopTitle: 'Payment Checklist',
+        m2PortalCardTitle: 'Verify Student ID, Amount & Currency',
+        m2PortalCardSub: 'Open the university’s official billing portal to check your statement. Credentials are entered only on the school’s site; Better stores no personal data.',
+        m2SelectSchoolLabel: 'Select School',
+        m2OpenPortalBtn: 'Open Official Tuition Portal',
+        m2BillCurrency: 'Billing Currency',
+        m2OpenNewTab: 'Open in New Tab',
+        m2TimelineCardTitle: 'Tuition Reconciliation & Deadlines',
+        m2QueryTimelineBtn: 'Check Timeline',
+        m2TimelineHeaderSuffix: '｜Remittance & Reconciliation',
+        m2Step1Label: '1. Estimated Transfer / Platform Time',
+        m2Step2Label: '2. University Posting & Reconciliation',
+        m2Step3Label: '3. Tuition Payment Deadline',
+        m3Title: 'Remittance / Receiving Records',
+        m3AccountBadge: 'US Study Account (UC Berkeley)',
+        m3SyncBtn: 'Sync Status',
+        m3FilterAll: 'All Statuses',
+        m3FilterProcessing: 'Processing',
+        m3FilterDelayed: 'Delayed',
+        m3FilterCompleted: 'Completed',
+        m3EmptyTx: 'No records match the selected status filter',
+        m3TxNo: 'Ref',
+        m3EquivTwd: '≈ NT$',
+        m3ChannelLabel: 'Channel: ',
+        m3EtaLabel: 'ETA: ',
+        m3SimAdvanceBtn: 'Simulate Next Stage',
+        m3ViewReceiptBtn: 'View Receipt',
+        m3DelayPrefix: 'Delay Note: ',
+        m3RelatedNotifs: 'Related Notifications',
+        m3NoTxNotifs: 'No notifications for this transaction yet',
+        m3Stages: ['Submitted', 'Compliance Check', 'Cross-Border Clearing', 'Credited & Settled'],
+        m4BankTitle: 'Linked Bank Account Balances',
+        m4BindBankBtn: 'Link Bank Account',
+        m4UnbindBtn: 'Unlink',
+        m4DepositSuffix: ' Balance',
+        m4EquivApprox: '≈ NT$',
+        m4ReserveTitle: 'Reserved Expenses & Available Idle Funds',
+        m4AddReserveHeading: 'Add Planned Expense',
+        m4ReserveTitlePlaceholder: 'Item name (e.g., Next-term dorm, flight)',
+        m4ReserveAmountPlaceholder: 'Amount',
+        m4AddBtn: 'Add',
+        m4SumAssets: 'Total Linked Balances (TWD)',
+        m4SumReservePrefix: 'Less: Checked Reserves',
+        m4SumItemsUnit: 'items',
+        m4SumShortfall: 'Projected Shortfall',
+        m4SumIdle: 'Available Idle Funds',
+        m4ShortfallTag: 'Short ',
+        m4ShortfallHint: 'Alert: Selected reserves exceed your current linked balances.',
+        m4IdleHint: 'Discretionary funds remaining after deducting checked tuition & expenses:',
+        m4IdleUsdApprox: '≈ USD',
+        m4DeleteTitle: 'Remove Item',
+        m4FxPlanTitle: 'Target FX Rate Alerts & Plan',
+        m4SimPushBtn: 'Test Rate Alert Push',
+        m4SpotSellPrefix: 'Spot Sell: ',
+        m4TargetRateLabel: 'Target Spot Rate (TWD)',
+        m4TargetNoteLabel: 'FX Plan Note',
+        m4TargetNotePlaceholder: 'e.g., Buy USD into BoT FX account',
+        m4AddRateAlertBtn: '+ Create Target Rate Alert',
+        m4AlertHitTag: '✓ Target Reached',
+        m4DefaultAlertNote: 'Batch FX purchase into FX account',
+        footerBrand: 'Better｜International Student Remittance & Tuition Comparison',
+        footerRateRef: 'Reference Rates: 2026/12/11 Bank of Taiwan Spot & Mid-market',
+        loginModalTitle: 'Log In to Better Account',
+        loginModalDesc: 'Log in to sync your Open Banking read-only balances, remittance tracking, and FX rate alerts.',
+        loginEmailLabel: 'Email Address',
+        loginNameLabel: 'Display Name',
+        loginSubmitBtn: 'Log In',
+        bindModalTitle: 'Open Banking Read-Only Account Link',
+        bindModalDesc: 'Authorize read-only access (balances & transfer status) via OAuth 2.0. Better never handles or stores your banking passwords, and you can unlink anytime.',
+        bindSelectLabel: 'Select Bank to Authorize',
+        bindConsentText: 'I authorize Better to sync account balances in read-only mode.',
+        bindSubmitBtn: 'Authorize & Link Bank',
+        receiptModalTitle: 'Transaction Summary Receipt',
+        receiptCopyBtn: 'Copy Summary',
+        receiptFieldId: 'Reference ID',
+        receiptFieldType: 'Type & Purpose',
+        receiptFieldRecipient: 'Recipient',
+        receiptFieldChannel: 'Channel',
+        receiptFieldAmount: 'Amount',
+        receiptFieldTwd: 'TWD Equivalent (incl. fees)',
+        gateTitlePrefix: 'Please log in to access "',
+        gateTitleSuffix: '"',
+        gateDesc: 'Log in to view your Open Banking balances, external tracking statuses, and reserve calculations.',
+        gateBtn: 'Log In to Better'
+      },
+      ja: {
+        htmlLang: 'ja',
+        pageTitle: 'Better｜留学生向け海外送金・学費支払い比較プラットフォーム',
+        brandName: '比得 Better',
+        brandSubtitle: '留学生向け海外送金・学費プラットフォーム',
+        navRecommend: 'スマート送金比較',
+        navTuition: '学費アシスタント',
+        navTracking: '資金フロー追跡',
+        navBudget: '資金管理',
+        navRecommendMobile: '送金比較',
+        navTuitionMobile: '学費助手',
+        navTrackingMobile: '送金追跡',
+        navBudgetMobile: '資金管理',
+        notifCenter: '通知センター',
+        bellAll: 'すべて',
+        bellDelay: '遅延通知',
+        bellProgress: '送金進捗',
+        bellFxPlan: '両替プラン',
+        authLogout: 'ログアウト',
+        authLogin: 'ログイン',
+        bellGuestText: 'ログインすると、送金進捗・遅延アラート・目標為替レートの通知を受信できます。',
+        bellLoginNow: '今すぐログイン',
+        bellEmpty: 'この分類の通知はありません',
+        m1Title: '送金条件とシミュレーション',
+        m1RateDate: '2026/12/11 レート基準',
+        m1DirOutbound: '台湾 → 海外へ送金',
+        m1DirInbound: '海外 → 台湾へ受取',
+        m1PurposeLabel: '送金目的',
+        m1PurposeTuition: '学費 / 大学寮費',
+        m1PurposeLiving: '生活費 / 家賃',
+        m1CurrencyOutbound: '受取外貨通貨',
+        m1CurrencyInbound: '海外送金元通貨',
+        m1ModeReceiveExact: '受取額を指定',
+        m1ModeSendFixed: '送金予算を固定',
+        m1QualTitle: '保有条件（利用可能ルートを絞り込み）',
+        m1QualTwBank: '台湾の現地銀行口座を保有',
+        m1QualForeignBank: '海外銀行口座 / 外貨残高を保有',
+        m1QualResidency: '有効な滞在許可証 / 台湾居留証 (ARC) を保有',
+        m1RiskBoxTitle: '送金リスクに関する注意',
+        m1PrioritySafe: '全額着金・最安定',
+        m1PriorityCost: '総コスト最安',
+        m1PrioritySpeed: '最短着金',
+        m1ChartTitle: 'ルート別追加コスト比較（台湾ドル TWD）',
+        m1ChartSub: '表面手数料と隠れ為替スプレッド・中継銀行控除額を比較',
+        m1ChartLabelFee: '送金・電信手数料',
+        m1ChartLabelSpread: '為替差損＋中継銀行控除',
+        m1NoOptions: '現在の条件に一致するルートがありません。左側の条件を変更してください。',
+        m1BestBadge: 'おすすめ最適ルート',
+        m1RecommendedTag: '推奨',
+        m1RateLabel: 'レート',
+        m1FeeLabel: '手数料',
+        m1SpreadLabel: '為替差/中継',
+        m1RiskLow: '低リスク',
+        m1RiskMed: '規定に注意',
+        m1RiskHigh: '高リスク',
+        m1RiskHide: 'リスク説明を閉じる ▲',
+        m1RiskShow: 'リスクと注意事項を見る ▼',
+        m1ShortPayTag: '（着金不足）',
+        m2LookupTitle: '大学の受取口座・支払い情報',
+        countryALL: 'すべて',
+        countryUS: 'アメリカ',
+        countryCA: 'カナダ',
+        countryGB: 'イギリス',
+        countryJP: '日本',
+        countryTW: '台湾',
+        m2SearchPlaceholder: '大学名で検索（例：バークレー、台北科技大、早稲田）...',
+        m2NoSchools: '条件に一致する大学が見つかりません',
+        m2PromptSelectSchool: '上の大学を選択すると、受取情報・公式リンク・支払い手順が表示されます',
+        m2CurrencyBadge: '請求通貨',
+        m2CopyBtn: '情報をコピー',
+        m2PayeeLabel: '受取機関と支払い方法',
+        m2PortalEntryLabel: '公式学費ポータル',
+        m2WarningPrefix: '注意：',
+        m2OfficialLinksLabel: '公式確認リンク：',
+        m2SopTitle: '学費支払いチェックリスト',
+        m2PortalCardTitle: '学籍番号・金額・通貨の確認',
+        m2PortalCardSub: '大学を選択して公式ポータルへ移動し、請求額を確認できます。個人情報は大学サイト上で直接入力するため、本プラットフォームには保存されません。',
+        m2SelectSchoolLabel: '大学を選択',
+        m2OpenPortalBtn: '公式学費ポータルを開く',
+        m2BillCurrency: '請求通貨',
+        m2OpenNewTab: '新しいタブで開く',
+        m2TimelineCardTitle: '着金・消込スケジュール確認',
+        m2QueryTimelineBtn: '日程を確認',
+        m2TimelineHeaderSuffix: '｜送金・消込スケジュール',
+        m2Step1Label: '1. 海外送金・決済プラットフォーム所要日数',
+        m2Step2Label: '2. 大学側の入金確認・消込所要日数',
+        m2Step3Label: '3. 学費納入期限',
+        m3Title: '送金／受取履歴',
+        m3AccountBadge: '米国留学アカウント（UC バークレー）',
+        m3SyncBtn: '最新状態を同期',
+        m3FilterAll: 'すべての状態',
+        m3FilterProcessing: '処理中',
+        m3FilterDelayed: '遅延',
+        m3FilterCompleted: '完了',
+        m3EmptyTx: '選択された状態の取引履歴はありません',
+        m3TxNo: '番号',
+        m3EquivTwd: '換算 NT$',
+        m3ChannelLabel: 'ルート：',
+        m3EtaLabel: '着金予定：',
+        m3SimAdvanceBtn: '次の段階へ進める(デモ)',
+        m3ViewReceiptBtn: '明細を表示',
+        m3DelayPrefix: '遅延理由：',
+        m3RelatedNotifs: '関連通知',
+        m3NoTxNotifs: 'この取引に関する通知はまだありません',
+        m3Stages: ['受付完了', '送金審査', '国際決済処理', '着金・消込完了'],
+        m4BankTitle: '連携済み銀行口座残高',
+        m4BindBankBtn: '銀行口座を連携',
+        m4UnbindBtn: '連携解除',
+        m4DepositSuffix: ' 残高',
+        m4EquivApprox: '約 NT$',
+        m4ReserveTitle: '予定支出控除と自由資金シミュレーション',
+        m4AddReserveHeading: '予定支出項目を追加',
+        m4ReserveTitlePlaceholder: '項目名（例：次学期寮費、帰国航空券）',
+        m4ReserveAmountPlaceholder: '金額',
+        m4AddBtn: '追加',
+        m4SumAssets: '連携口座合計（TWD換算）',
+        m4SumReservePrefix: '差引：選択済み予定支出',
+        m4SumItemsUnit: '件',
+        m4SumShortfall: '不足見込額',
+        m4SumIdle: '控除後の自由資金',
+        m4ShortfallTag: '不足 ',
+        m4ShortfallHint: '注意：選択した予定支出が現在の連携口座合計を上回っています。',
+        m4IdleHint: 'チェックした学費・必要経費を差し引いた後の余裕資金：',
+        m4IdleUsdApprox: '約 USD',
+        m4DeleteTitle: '項目を削除',
+        m4FxPlanTitle: '目標レート通知＆両替プラン',
+        m4SimPushBtn: '到達通知テスト',
+        m4SpotSellPrefix: '電信売レート：',
+        m4TargetRateLabel: '目標レート (TWD)',
+        m4TargetNoteLabel: '両替プランメモ',
+        m4TargetNotePlaceholder: '例：台湾銀行外貨口座へUSD両替',
+        m4AddRateAlertBtn: '＋ 目標レート通知を作成',
+        m4AlertHitTag: '✓ 目標達成',
+        m4DefaultAlertNote: '外貨口座へ分割両替',
+        footerBrand: '比得 Better｜留学生向け海外送金・学費支払い比較プラットフォーム',
+        footerRateRef: 'レート・手数料基準：2026/12/11 台湾銀行公示レート＆市場仲値',
+        loginModalTitle: 'Better アカウントにログイン',
+        loginModalDesc: 'ログインすると、Open Banking で連携した複数銀行の残高、送金追跡、為替アラートを同期できます。',
+        loginEmailLabel: 'メールアドレス',
+        loginNameLabel: '表示名',
+        loginSubmitBtn: 'ログイン',
+        bindModalTitle: 'Open Banking 読み取り専用口座連携',
+        bindModalDesc: 'OAuth 2.0 により「残高・送金状況の読み取り専用権限」を取得します。銀行パスワードを保存せず、いつでも連携解除できます。',
+        bindSelectLabel: '連携する金融機関を選択',
+        bindConsentText: '読み取り専用モードで口座残高を同期することに同意します。',
+        bindSubmitBtn: '銀行側で認証して連携する',
+        receiptModalTitle: '取引サマリー明細',
+        receiptCopyBtn: '明細をコピー',
+        receiptFieldId: '取引番号',
+        receiptFieldType: '種別・目的',
+        receiptFieldRecipient: '受取人',
+        receiptFieldChannel: '送金ルート',
+        receiptFieldAmount: '取引金額',
+        receiptFieldTwd: 'TWD換算額（手数料込）',
+        gateTitlePrefix: '「',
+        gateTitleSuffix: '」を利用するにはログインが必要です',
+        gateDesc: 'ログインすると、Open Banking 連携残高・送金進捗・予定支出計算を確認できます。',
+        gateBtn: 'Better にログイン'
+      }
+    };
+
+    function t(key) {
+      const lang = (state && state.lang) || 'zh-TW';
+      return (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : (I18N['zh-TW'][key] || key);
+    }
+
+    function tObj(obj) {
+      if (obj === null || obj === undefined) return '';
+      if (typeof obj === 'string') return obj;
+      const lang = (state && state.lang) || 'zh-TW';
+      return obj[lang] || obj['zh-TW'] || obj.en || '';
+    }
+
+    // =========================================================================
+    // GROUNDED EXCHANGE RATES & UNIVERSITY PROFILES (2026/12/11 Verified)
+    // =========================================================================
+    const FX_RATES = {
+      USD: { name: { 'zh-TW': '美元', en: 'USD', ja: '米ドル' }, symbol: '$', mid: 33.0725, spotSell: 33.165, spotBuy: 33.015, ourFeeForeign: 25, quickAmounts: [3000, 12500, 25000], history5d: [32.965, 32.961, 33.014, 33.052, 33.073], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      CAD: { name: { 'zh-TW': '加幣', en: 'CAD', ja: 'カナダドル' }, symbol: 'CA$', mid: 22.9856, spotSell: 23.180, spotBuy: 22.850, ourFeeForeign: 35, quickAmounts: [5000, 15000, 32000], history5d: [23.120, 23.065, 23.010, 22.950, 22.986], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      GBP: { name: { 'zh-TW': '英鎊', en: 'GBP', ja: '英ポンド' }, symbol: '£', mid: 42.7900, spotSell: 43.105, spotBuy: 42.475, ourFeeForeign: 15, quickAmounts: [2500, 9500, 18000], history5d: [42.840, 42.890, 43.020, 42.710, 42.790], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      EUR: { name: { 'zh-TW': '歐元', en: 'EUR', ja: 'ユーロ' }, symbol: '€', mid: 35.6791, spotSell: 35.995, spotBuy: 35.395, ourFeeForeign: 25, quickAmounts: [1500, 6000, 12000], history5d: [35.910, 35.840, 35.780, 35.620, 35.679], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      JPY: { name: { 'zh-TW': '日圓', en: 'JPY', ja: '日本円' }, symbol: '¥', mid: 0.20485, spotSell: 0.2077, spotBuy: 0.2027, ourFeeForeign: 5000, quickAmounts: [250000, 650000, 1200000], history5d: [0.20558, 0.20505, 0.20485, 0.20442, 0.20485], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      AUD: { name: { 'zh-TW': '澳幣', en: 'AUD', ja: '豪ドル' }, symbol: 'A$', mid: 21.5875, spotSell: 21.760, spotBuy: 21.415, ourFeeForeign: 38, quickAmounts: [4000, 16000, 28000], history5d: [21.690, 21.640, 21.550, 21.610, 21.588], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] },
+      TWD: { name: { 'zh-TW': '新台幣', en: 'TWD', ja: '台湾ドル' }, symbol: 'NT$', mid: 1, spotSell: 1, spotBuy: 1, ourFeeForeign: 0, quickAmounts: [28000, 56000, 120000], history5d: [1, 1, 1, 1, 1], dates5d: ['12/07', '12/08', '12/09', '12/10', '12/11'] }
+    };
+
+    const UNIVERSITIES = [
+      {
+        id: 'ucb',
+        country: 'US',
+        countryName: { 'zh-TW': '美國', en: 'USA', ja: 'アメリカ' },
+        name: { 'zh-TW': '加州大學柏克萊分校', en: 'UC Berkeley', ja: 'カリフォルニア大学バークレー校' },
+        nameSub: 'University of California, Berkeley',
+        currency: 'USD',
+        payeeTitle: {
+          'zh-TW': 'UC Regents / CalCentral（透過 Flywire 或 Convera 授權收款）',
+          en: 'UC Regents / CalCentral (via Flywire or Convera)',
+          ja: 'UC Regents / CalCentral（Flywire または Convera 経由）'
+        },
+        portalName: 'CalCentral (My Finances → Make Payment)',
+        portalLoginUrl: 'https://calcentral.berkeley.edu/',
+        officialGuideUrl: 'https://studentbilling.berkeley.edu/payments-and-refunds/international-payments',
+        officialGuideTitle: {
+          'zh-TW': 'UC Berkeley Student Billing 國際學生繳費官方說明',
+          en: 'UC Berkeley International Payments Guide',
+          ja: 'UC バークレー校 留学生学費支払い公式ガイド'
+        },
+        loginHint: {
+          'zh-TW': '請於開啟的 CalCentral 官方頁面登入 CalNet ID（家長須先由學生於 Profile 開通 Delegate 權限），即可核對學號、應繳美金帳單與發起繳費。',
+          en: 'Log in to CalCentral with your CalNet ID (or Delegate access for parents) to verify your Student ID, USD balance, and initiate payment.',
+          ja: 'CalCentral 公式ページに CalNet ID（保護者は Delegate 権限）でログインし、学籍番号と USD 請求額を確認してください。'
+        },
+        remittanceDays: {
+          'zh-TW': '約 1 - 3 個工作天（Flywire / Convera 鎖定匯率 72 小時）',
+          en: '1 - 3 business days (Flywire / Convera 72-hour rate lock)',
+          ja: '約 1〜3 営業日（Flywire / Convera 72時間レート固定）'
+        },
+        reconcileDays: {
+          'zh-TW': '約 2 - 5 個工作天自動寫入 CalCentral 帳務系統',
+          en: '2 - 5 business days to post automatically to CalCentral',
+          ja: '約 2〜5 営業日で CalCentral に自動反映'
+        },
+        deadlineInfo: {
+          'zh-TW': '開學前一週週五截止（2026 秋季學期：2026/08/21；2027 春季學期：2027/01/15）',
+          en: 'Friday prior to instruction (Fall 2026: 2026/08/21; Spring 2027: 2027/01/15)',
+          ja: '開講前週の金曜日まで（2026秋：2026/08/21、2027春：2027/01/15）'
+        },
+        warningNote: {
+          'zh-TW': '不接受學生直接銀行電匯 (Direct Wire)，須由 CalCentral 系統內選擇 Flywire 或 Convera 繳納。',
+          en: 'Direct bank wires are not accepted. Payments must be initiated via Flywire or Convera inside CalCentral.',
+          ja: '一般銀行からの直接電信送金は不可。CalCentral 内の Flywire または Convera を利用してください。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '登入 CalCentral 進入「My Finances」確認本期應繳美元金額。',
+            '點選「Make Payment」導向校方授權之 Flywire 或 Convera 付款頁面。',
+            '選擇匯出地 Taiwan 取得 72 小時鎖匯匯款單並完成轉帳。',
+            '約 2 - 5 個工作天後重返 CalCentral 確認帳單餘額歸零。'
+          ],
+          en: [
+            'Log in to CalCentral → "My Finances" to confirm your USD amount due.',
+            'Click "Make Payment" to launch the authorized Flywire or Convera portal.',
+            'Select your origin country to obtain a 72-hour rate-locked quote and transfer.',
+            'Check CalCentral in 2–5 business days to confirm zero balance.'
+          ],
+          ja: [
+            'CalCentral の「My Finances」で USD 請求額を確認する。',
+            '「Make Payment」から大学指定の Flywire または Convera へ進む。',
+            '送金元を選択して 72時間レート固定の見積書を発行し送金する。',
+            '2〜5 営業日後に CalCentral で残高が 0 になったことを確認する。'
+          ]
+        }
+      },
+      {
+        id: 'uw',
+        country: 'US',
+        countryName: { 'zh-TW': '美國', en: 'USA', ja: 'アメリカ' },
+        name: { 'zh-TW': '華盛頓大學', en: 'University of Washington', ja: 'ワシントン大学' },
+        nameSub: 'University of Washington',
+        currency: 'USD',
+        payeeTitle: {
+          'zh-TW': 'University of Washington – Student Fiscal Services（Flywire / Convera）',
+          en: 'University of Washington – Student Fiscal Services (Flywire / Convera)',
+          ja: 'ワシントン大学 Student Fiscal Services（Flywire / Convera）'
+        },
+        portalName: 'MyUW Student Fiscal Services',
+        portalLoginUrl: 'https://my.uw.edu/',
+        officialGuideUrl: 'https://finance.uw.edu/sfs/tuition-fees/pay-tuition-fees',
+        officialGuideTitle: {
+          'zh-TW': 'UW Student Fiscal Services 學費繳納官方說明',
+          en: 'UW Student Fiscal Services Payment Guide',
+          ja: 'ワシントン大学 学費支払い公式ガイド'
+        },
+        loginHint: {
+          'zh-TW': '請於 MyUW 官方頁面以 UW NetID（或家長 Guest Login）登入查看當季 Tuition Statement 美金應繳金額。',
+          en: 'Sign in to MyUW with your UW NetID (or Guest Login) to view your quarterly Tuition Statement.',
+          ja: 'MyUW 公式ページに UW NetID（または保護者用 Guest Login）でログインし、Tuition Statement を確認してください。'
+        },
+        remittanceDays: {
+          'zh-TW': '約 1 - 3 個工作天（Flywire / Convera 鎖定匯率 72 小時）',
+          en: '1 - 3 business days (Flywire / Convera 72-hour rate lock)',
+          ja: '約 1〜3 営業日（Flywire / Convera 72時間レート固定）'
+        },
+        reconcileDays: {
+          'zh-TW': '約 2 - 4 個工作天（若用美國帳戶 WebCheck 扣款約 1 - 10 個工作天）',
+          en: '2 - 4 business days (US WebCheck takes 1 - 10 business days)',
+          ja: '約 2〜4 営業日（米国口座 WebCheck は 1〜10 営業日）'
+        },
+        deadlineInfo: {
+          'zh-TW': '每學季開學第 3 週週五截止（2026 秋季：10/16；2027 冬季：01/22；2027 春季：04/16）',
+          en: '3rd Friday of each quarter (Autumn 2026: 10/16; Winter 2027: 01/22; Spring 2027: 04/16)',
+          ja: '各クォーター第3週の金曜日（2026秋：10/16、2027冬：01/22、2027春：04/16）'
+        },
+        warningNote: {
+          'zh-TW': '僅受理當學季應繳學雜費金額，若超額匯入生活費可能導致整筆款項遭退回；跨境繳費官方推薦使用 Flywire 或 Convera。',
+          en: 'Overpayments for living expenses may cause the entire payment to be returned. Use Flywire or Convera for international wires.',
+          ja: '学費以上の生活費を上乗せ送金すると全額返金される場合があります。海外送金は Flywire または Convera を推奨。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '登入 MyUW 查看當學季 Tuition Statement 確認美金應繳總額。',
+            '前往華盛頓大學官方合作之 Flywire 或 Convera 頁面建立繳費單。',
+            '確認填妥學生姓名與 UW Student Number 後依指示完成匯款。',
+            '於學季第 3 週週五截止日前回 MyUW 確認入帳銷帳完成。'
+          ],
+          en: [
+            'Log in to MyUW and check your quarterly Tuition Statement.',
+            'Create a payment order on UW’s official Flywire or Convera portal.',
+            'Verify student name and UW Student Number, then complete transfer.',
+            'Confirm payment posting in MyUW before the 3rd Friday deadline.'
+          ],
+          ja: [
+            'MyUW で該当クォーターの Tuition Statement を確認する。',
+            'ワシントン大学公式の Flywire または Convera で支払いを作成する。',
+            '学生氏名と UW Student Number を確認し送金を完了する。',
+            '第3週金曜日の締切前に MyUW で入金消込を確認する。'
+          ]
+        }
+      },
+      {
+        id: 'uoft',
+        country: 'CA',
+        countryName: { 'zh-TW': '加拿大', en: 'Canada', ja: 'カナダ' },
+        name: { 'zh-TW': '多倫多大學', en: 'University of Toronto', ja: 'トロント大学' },
+        nameSub: 'University of Toronto',
+        currency: 'CAD',
+        payeeTitle: {
+          'zh-TW': 'University of Toronto – Tuition/Residence（透過 Flywire 或 Convera）',
+          en: 'University of Toronto – Tuition/Residence (via Flywire or Convera)',
+          ja: 'トロント大学 Tuition/Residence（Flywire または Convera 経由）'
+        },
+        portalName: 'ACORN 學生帳務系統',
+        portalLoginUrl: 'https://acorn.utoronto.ca/',
+        officialGuideUrl: 'https://www.registrar.utoronto.ca/fees-payments/payment-options/',
+        officialGuideTitle: {
+          'zh-TW': '多倫多大學 Registrar 國際學費繳納官方規範',
+          en: 'U of T Registrar Payment Options',
+          ja: 'トロント大学 留学生学費支払い公式ガイド'
+        },
+        loginHint: {
+          'zh-TW': '請於 ACORN 官方系統以 UTORid 登入下載 Invoice，核對右上角 Account Number（姓氏前 5 碼＋10 碼學號）與加幣應繳金額。',
+          en: 'Log in to ACORN with your UTORid to download your invoice and verify your Account Number and CAD balance.',
+          ja: 'ACORN に UTORid でログインして請求書をダウンロードし、Account Number と CAD 請求額を確認してください。'
+        },
+        remittanceDays: {
+          'zh-TW': '約 1 - 3 個工作天（Flywire / Convera 鎖定匯率 72 小時）',
+          en: '1 - 3 business days (Flywire / Convera 72-hour rate lock)',
+          ja: '約 1〜3 営業日（Flywire / Convera 72時間レート固定）'
+        },
+        reconcileDays: {
+          'zh-TW': '約 2 - 3 個工作天寫入 ACORN 帳戶（開學高峰期約 2 - 5 個工作天）',
+          en: '2 - 3 business days to post on ACORN (2 - 5 days during peak periods)',
+          ja: '約 2〜3 営業日で ACORN に反映（繁忙期は 2〜5 営業日）'
+        },
+        deadlineInfo: {
+          'zh-TW': '秋季學期全額截止：9 月 30 日（註冊最低繳費約 8 月中下旬依學院而定）；冬季學期截止：11 月 30 日（申請緩繳者為隔年 1 月 31 日）',
+          en: 'Fall full payment: Sept 30 (min. registration mid-to-late Aug); Winter: Nov 30 (or Jan 31 with deferral)',
+          ja: '秋学期全額期限：9月30日（登録最低額は8月中下旬）／冬学期：11月30日（延納申請時は翌年1月31日）'
+        },
+        warningNote: {
+          'zh-TW': '僅限透過 Flywire 或 Convera 繳費，不受理一般銀行直接電匯。',
+          en: 'Only Flywire or Convera payments are accepted; direct bank wire transfers are not accepted.',
+          ja: 'Flywire または Convera のみ利用可能。一般銀行からの直接電信送金は受理されません。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '登入 ACORN 下載 Invoice 確認加幣應繳金額與專屬銷帳帳號。',
+            '前往多倫多大學授權之 Flywire 或 Convera 平台建立付款訂單。',
+            '依指示完成匯款並保留平台追蹤編號。',
+            '約 2 - 3 個工作天後登入 ACORN 確認註冊狀態更新為 Registered。'
+          ],
+          en: [
+            'Log in to ACORN to download your invoice and confirm CAD amount due.',
+            'Create an order via U of T’s authorized Flywire or Convera portal.',
+            'Complete the transfer and retain the tracking ID.',
+            'Verify on ACORN in 2–3 business days that status updates to Registered.'
+          ],
+          ja: [
+            'ACORN で請求書をダウンロードし CAD 請求額を確認する。',
+            'トロント大学公認の Flywire または Convera で支払いを作成する。',
+            '案内に従い送金し、追跡番号を保管する。',
+            '2〜3 営業日後に ACORN でステータスが Registered に更新されたか確認する。'
+          ]
+        }
+      },
+      {
+        id: 'uom',
+        country: 'GB',
+        countryName: { 'zh-TW': '英國', en: 'UK', ja: 'イギリス' },
+        name: { 'zh-TW': '曼徹斯特大學', en: 'University of Manchester', ja: 'マンチェスター大学' },
+        nameSub: 'The University of Manchester',
+        currency: 'GBP',
+        payeeTitle: {
+          'zh-TW': 'The University of Manchester（透過 Flywire 或 EasyTransfer）',
+          en: 'The University of Manchester (via Flywire or EasyTransfer)',
+          ja: 'マンチェスター大学（Flywire または EasyTransfer 経由）'
+        },
+        portalName: 'MyManchester (MyFinancials)',
+        portalLoginUrl: 'https://my.manchester.ac.uk/',
+        officialGuideUrl: 'https://www.manchester.ac.uk/study/payment/',
+        officialGuideTitle: {
+          'zh-TW': '曼徹斯特大學 Making a Payment 官方繳費專頁',
+          en: 'University of Manchester Making a Payment',
+          ja: 'マンチェスター大学 学費支払い公式ページ'
+        },
+        loginHint: {
+          'zh-TW': '請於 MyManchester 登入進入「MyFinancials」頁面，即可核對曼大學號、英鎊分期金額並發起線上繳費。',
+          en: 'Log in to MyManchester → "MyFinancials" to check your Student ID, GBP installment schedule, and pay online.',
+          ja: 'MyManchester の「MyFinancials」へログインし、学籍番号と GBP 分割払いの金額を確認してください。'
+        },
+        remittanceDays: {
+          'zh-TW': '約 1 - 3 個工作天（Flywire / EasyTransfer）',
+          en: '1 - 3 business days (Flywire / EasyTransfer)',
+          ja: '約 1〜3 営業日（Flywire / EasyTransfer）'
+        },
+        reconcileDays: {
+          'zh-TW': '約 2 - 4 個工作天更新於 MyFinancials',
+          en: '2 - 4 business days to update in MyFinancials',
+          ja: '約 2〜4 営業日で MyFinancials に反映'
+        },
+        deadlineInfo: {
+          'zh-TW': '第 1 期於註冊時繳納；2026/27 學年後續分期截止日：大學部 2027/01/26 與 04/27（研究所 2027/02/05 與 05/12）',
+          en: '1st installment at registration; 2026/27 UG due 2027/01/26 & 04/27 (PG: 2027/02/05 & 05/12)',
+          ja: '第1回は登録時／2026/27年度分割期限：学部 2027/01/26・04/27（大学院 2027/02/05・05/12）'
+        },
+        warningNote: {
+          'zh-TW': '嚴禁現金繳費；請務必透過校方授權之 Flywire、EasyTransfer 或 MyManchester 繳納，切勿透過第三方個人代繳以防詐騙。',
+          en: 'No cash payments. Only pay via official Flywire, EasyTransfer, or MyManchester—avoid unauthorized third-party agents.',
+          ja: '現金払い不可。詐欺防止のため、必ず大学公認の Flywire・EasyTransfer・MyManchester を利用してください。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '登入 MyManchester 進入 MyFinancials 確認當期應繳英鎊金額。',
+            '選擇官方合作平台 Flywire 或 EasyTransfer 建立繳費訂單。',
+            '核對曼大學號與護照英文姓名後完成銀行轉帳或線上付款。',
+            '約 2 - 4 個工作天後重返 MyFinancials 確認繳清狀態。'
+          ],
+          en: [
+            'Log in to MyManchester → MyFinancials to verify GBP amount due.',
+            'Select official partner Flywire or EasyTransfer to create an order.',
+            'Verify your Student ID and passport name before transferring.',
+            'Recheck MyFinancials in 2–4 business days to confirm settlement.'
+          ],
+          ja: [
+            'MyManchester の MyFinancials で GBP 請求額を確認する。',
+            '公式パートナーの Flywire または EasyTransfer で支払いを作成する。',
+            '学籍番号とパスポート氏名を確認して送金・決済を完了する。',
+            '2〜4 営業日後に MyFinancials で完済状況を確認する。'
+          ]
+        }
+      },
+      {
+        id: 'waseda',
+        country: 'JP',
+        countryName: { 'zh-TW': '日本', en: 'Japan', ja: '日本' },
+        name: { 'zh-TW': '早稻田大學', en: 'Waseda University', ja: '早稲田大学' },
+        nameSub: 'Waseda University',
+        currency: 'JPY',
+        payeeTitle: {
+          'zh-TW': '学校法人早稲田大学（日本銀行自動扣款 / 振込用紙 / 學部申請 Flywire）',
+          en: 'Waseda University (Japanese Bank Auto-Debit / Transfer Slip / Flywire via Faculty)',
+          ja: '学校法人早稲田大学（口座振替 / 振込用紙 / 学部申請 Flywire）'
+        },
+        portalName: 'MyWASEDA 學務系統',
+        portalLoginUrl: 'https://my.waseda.jp/',
+        officialGuideUrl: 'https://www.waseda.jp/fsci/gips/en/campuslife/scholarships/',
+        officialGuideTitle: {
+          'zh-TW': '早稻田大學學費繳納與扣款日程官方說明',
+          en: 'Waseda Tuition Payment & Schedule Guide',
+          ja: '早稲田大学 学費納入・口座振替公式案内'
+        },
+        loginHint: {
+          'zh-TW': '僅限學生本人以 Waseda ID 登入 MyWASEDA 查詢日圓學費明細與約定扣款帳戶狀態。',
+          en: 'Students log in to MyWASEDA with their Waseda ID to view JPY tuition statements and auto-debit status.',
+          ja: '学生本人が Waseda ID で MyWASEDA にログインし、円建て学費明細と引落口座状況を確認してください。'
+        },
+        remittanceDays: {
+          'zh-TW': '台灣電匯至日本帳戶或透過 Flywire 約 1 - 3 個工作天',
+          en: '1 - 3 business days via wire to Japanese bank or Flywire',
+          ja: '日本の銀行口座への海外送金または Flywire で約 1〜3 営業日'
+        },
+        reconcileDays: {
+          'zh-TW': '日本國內銀行自動扣款為扣款日當日（須前 1 營業日存足）；Flywire 約 2 - 3 個工作天',
+          en: 'Auto-debit settles on debit date (fund 1 business day prior); Flywire 2 - 3 business days',
+          ja: '口座振替は引落当日（前営業日までに入金必須）／Flywire は約 2〜3 営業日'
+        },
+        deadlineInfo: {
+          'zh-TW': '春學期：振込用紙 4 月 15 日／自動扣款 5 月 5 日；秋學期：振込用紙 10 月 1 日／自動扣款 10 月 5 日（遇假日順延次營業日）',
+          en: 'Spring: Slip Apr 15 / Auto-debit May 5; Fall: Slip Oct 1 / Auto-debit Oct 5 (next business day if holiday)',
+          ja: '春学期：振込用紙 4月15日／口座振替 5月5日、秋学期：振込用紙 10月1日／口座振替 10月5日（休日の場合は翌営業日）'
+        },
+        warningNote: {
+          'zh-TW': '在學生原則採日本國內銀行自動扣款；若需從台灣透過 Flywire 直繳學費，須先由學生向所屬學部辦公室申請專屬連結。',
+          en: 'Enrolled students mainly use Japanese bank auto-debit. To pay via Flywire from overseas, request a link from your faculty office.',
+          ja: '在学生は原則日本国内口座からの自動引落です。海外から Flywire で直接支払う場合は所属学部事務所へ専用リンクを申請してください。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '由學生登入 MyWASEDA 確認當學期應繳日圓金額與扣款日期。',
+            '使用日本帳戶自動扣款者，於扣款日前一營業日確認日圓餘額充足。',
+            '欲從海外直繳者，先向所屬學部辦公室申請開立 Flywire 連結並完成匯款。',
+            '扣款後透過網銀存摺明細確認扣款成功（校方不另寄紙本收據）。'
+          ],
+          en: [
+            'Log in to MyWASEDA to check your JPY tuition amount and debit date.',
+            'Ensure sufficient JPY balance 1 business day before auto-debit.',
+            'If paying via Flywire, request the payment link from your faculty office.',
+            'Confirm deduction in your bank passbook (no paper receipt is mailed).'
+          ],
+          ja: [
+            'MyWASEDA にログインし、該当学期の円建て学費と引落日を確認する。',
+            '口座振替の場合、引落日の前営業日までに残高を十分に入金しておく。',
+            'Flywire を希望する場合は、所属学部事務所へ専用リンクを申請して送金する。',
+            '引落後に通帳明細で完了を確認する（紙の領収書は郵送されません）。'
+          ]
+        }
+      },
+      {
+        id: 'ntut',
+        country: 'TW',
+        countryName: { 'zh-TW': '台灣', en: 'Taiwan', ja: '台湾' },
+        name: { 'zh-TW': '國立臺北科技大學', en: 'National Taipei University of Technology (NTUT)', ja: '国立台北科技大学 (NTUT)' },
+        nameSub: 'National Taipei University of Technology (NTUT)',
+        currency: 'TWD',
+        payeeTitle: {
+          'zh-TW': '臺灣銀行（銀行代碼 004）｜代收類別：111692｜轉入繳費單 16 碼銷帳帳號',
+          en: 'Bank of Taiwan (Code 004)｜Category: 111692｜16-digit Virtual Account on Bill',
+          ja: '台湾銀行（銀行コード 004）｜収納区分：111692｜納付書記載の16桁仮想口座'
+        },
+        portalName: 'Bank of Taiwan Tuition Portal (111692)',
+        portalLoginUrl: 'https://school.bot.com.tw/newTwbank/StudentLogin.aspx',
+        officialGuideUrl: 'https://oia.ntut.edu.tw/p/412-1032-9107.php?Lang=zh-tw',
+        officialGuideUrl2: 'https://oga.ntut.edu.tw/p/412-1040-18547.php?Lang=zh-tw',
+        officialGuideTitle: {
+          'zh-TW': '北科大國際事務處學雜費繳費教學',
+          en: 'NTUT OIA Tuition Payment Guide',
+          ja: '台北科技大学 国際処 学費納入案内'
+        },
+        officialGuideTitle2: {
+          'zh-TW': '北科大總務處學雜費繳費專區',
+          en: 'NTUT OGA Tuition Information',
+          ja: '台北科技大学 総務処 学費専用ページ'
+        },
+        loginHint: {
+          'zh-TW': '點擊上方按鈕開啟「臺灣銀行學雜費入口網」後，代收類別請輸入 111692，再輸入學號與身分證字號／居留證 ARC 號碼（或生日識別碼）即可查詢並下載新台幣繳費單。',
+          en: 'Open the Bank of Taiwan Tuition Portal, enter Collection Code 111692, your Student ID, and ARC/ID number to download your TWD bill.',
+          ja: '台湾銀行学雑費ポータルを開き、収納区分「111692」、学籍番号、居留証(ARC)番号を入力して TWD 納付書を確認・ダウンロードしてください。'
+        },
+        remittanceDays: {
+          'zh-TW': '海外匯入本人在台外幣帳戶約 1 - 3 個工作天（外籍新生亦可使用北科大外國新生海外信用卡系統）',
+          en: '1 - 3 business days to your Taiwan FX account (new intl. students may use NTUT’s overseas credit card portal)',
+          ja: '台湾の本人外貨口座への海外送金は約 1〜3 営業日（新入生は海外クレカ決済も利用可）'
+        },
+        reconcileDays: {
+          'zh-TW': 'ATM 轉帳 / 超商 / 臺銀臨櫃約 3 - 4 天顯示已銷帳；台灣 Pay 約 5 - 7 天',
+          en: 'ATM / Convenience Store / BoT Counter: 3 - 4 days; Taiwan Pay: 5 - 7 days',
+          ja: 'ATM・コンビニ・台湾銀行窓口：約 3〜4 日／Taiwan Pay：約 5〜7 日'
+        },
+        deadlineInfo: {
+          'zh-TW': '每學期開學前依繳費單公告截止日（秋季班約 9 月初）；逾期仍可於開學第 2 週前透過臺銀臨櫃、ATM 或網銀補繳（逾期不可至超商繳費）',
+          en: 'Per bill deadline before semester start (Fall ~early Sept); late payment allowed until Week 2 via BoT/ATM/online (no convenience stores)',
+          ja: '各学期開講前の納付書記載期限（秋学期は9月初旬頃）。期限後は開講第2週まで銀行窓口・ATM・ネット銀行で納付可（コンビニ不可）'
+        },
+        warningNote: {
+          'zh-TW': '登入臺銀系統代收類別固定為 111692；繳費完成後請等待系統顯示「已銷帳」，再下載正式繳費收據 PDF（勿以轉帳截圖代替正式收據）。',
+          en: 'Always use Collection Code 111692 on the BoT portal. Wait until status shows Paid/Reconciled before downloading the official PDF receipt.',
+          ja: '台湾銀行システムの収納区分は「111692」固定です。入金後「已銷帳（消込済）」の表示を確認してから公式領収書 PDF を保存してください。'
+        },
+        sopSteps: {
+          'zh-TW': [
+            '前往臺灣銀行學雜費入口網（代收類別 111692）登入核對學號並下載當學期繳費單 PDF。',
+            '若資金自海外匯入，先匯至本人在台帳戶換為新台幣後，依繳費單上 16 碼銷帳帳號透過臺銀臨櫃、ATM 或網銀繳納。',
+            '繳費後約 3 - 4 天重新登入臺銀學雜費系統，確認狀態顯示「已銷帳」。',
+            '點選產生並下載正式繳費收據 PDF 留存備查。'
+          ],
+          en: [
+            'Log in to the Bank of Taiwan Tuition Portal (Code 111692) to download your TWD bill PDF.',
+            'If funding from abroad, wire to your Taiwan account, convert to TWD, and pay to the 16-digit virtual account.',
+            'Re-check the BoT portal in 3–4 days until status shows Paid/Reconciled.',
+            'Download and save the official PDF payment receipt.'
+          ],
+          ja: [
+            '台湾銀行学雑費ポータル（区分 111692）で学籍番号を確認し、TWD 納付書 PDF をダウンロードする。',
+            '海外からの資金は一度台湾の口座へ送金・両替し、16桁の仮想口座宛に ATM やネット銀行で振り込む。',
+            '3〜4 日後にポータルで「已銷帳（消込済）」になったことを確認する。',
+            '公式領収書 PDF を発行・保存する。'
+          ]
+        }
+      }
+    ];
+
+    const AVAILABLE_OAUTH_BANKS = {
+      ESUN: {
+        bankName: { 'zh-TW': '玉山商業銀行', en: 'E.SUN Commercial Bank', ja: '玉山商業銀行' },
+        accountLabel: { 'zh-TW': '台幣＋外幣綜合存款帳戶 (末四碼 6108)', en: 'TWD + FX Multi-Currency Account (****6108)', ja: 'TWD＋外貨総合口座（末尾 6108）' },
+        optionLabel: { 'zh-TW': '玉山銀行（台幣＋外幣綜合存款帳戶）', en: 'E.SUN Bank (TWD + FX Account)', ja: '玉山銀行（TWD＋外貨総合口座）' },
+        balances: [{ currency: 'TWD', amount: 145000 }, { currency: 'JPY', amount: 320000 }]
+      },
+      CTBC: {
+        bankName: { 'zh-TW': '中國信託商業銀行', en: 'CTBC Bank', ja: '中国信託商業銀行' },
+        accountLabel: { 'zh-TW': '數位外幣綜合帳戶 (末四碼 3392)', en: 'Digital Multi-Currency Account (****3392)', ja: 'デジタル外貨総合口座（末尾 3392）' },
+        optionLabel: { 'zh-TW': '中國信託商業銀行（台幣＋外幣帳戶）', en: 'CTBC Bank (TWD + FX Account)', ja: '中国信託商業銀行（TWD＋外貨口座）' },
+        balances: [{ currency: 'TWD', amount: 96000 }, { currency: 'USD', amount: 1800 }]
+      },
+      LINEBANK: {
+        bankName: { 'zh-TW': 'LINE Bank 連線銀行', en: 'LINE Bank Taiwan', ja: 'LINE Bank 台湾' },
+        accountLabel: { 'zh-TW': '台幣主帳戶 (末四碼 7741)', en: 'TWD Main Account (****7741)', ja: 'TWD メイン口座（末尾 7741）' },
+        optionLabel: { 'zh-TW': 'LINE Bank 連線商業銀行（台幣主帳戶）', en: 'LINE Bank Taiwan (TWD Main)', ja: 'LINE Bank 台湾（TWDメイン口座）' },
+        balances: [{ currency: 'TWD', amount: 88000 }]
+      },
+      CHASE: {
+        bankName: { 'zh-TW': 'Chase Bank (美國)', en: 'Chase Bank (US)', ja: 'Chase Bank（米国）' },
+        accountLabel: { 'zh-TW': 'College Checking (末四碼 5019)', en: 'College Checking (****5019)', ja: 'College Checking（末尾 5019）' },
+        optionLabel: { 'zh-TW': 'Chase Bank 摩根大通（美國當地支票帳戶）', en: 'Chase Bank (US Checking)', ja: 'Chase Bank（米国チェッキング口座）' },
+        balances: [{ currency: 'USD', amount: 1650 }]
+      }
+    };
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        lang: 'zh-TW',
+        isLoggedIn: true,
+        userProfile: { name: '陳小新', email: 'xiaoxin.chen@berkeley.edu' },
+        activeTab: 'recommend',
+        bellCategory: 'ALL',
+
+        // Module 1
+        direction: 'OUTBOUND',
+        purpose: 'tuition',
+        qualTwBank: true,
+        qualForeignBank: false,
+        qualResidency: false,
+        currency: 'USD',
+        calcMode: 'RECEIVE_EXACT',
+        calcAmount: 12500,
+        priority: 'TUITION_SAFE',
+        expandedRiskIds: {},
+
+        // Module 2 (No school selected by default!)
+        schoolCountryFilter: 'ALL',
+        schoolSearchQuery: '',
+        selectedSchoolId: null,
+        checkedSopSteps: {},
+        portalLookupSchoolId: 'ntut',
+        timelineLookupSchoolId: 'ntut',
+        timelineQueriedSchoolId: null,
+
+        // Module 3
+        expandedTxId: 'BTR-20261211-8821',
+        historyStatusFilter: 'ALL',
+        transactions: [
+          {
+            id: 'BTR-20261211-8821',
+            typeKey: 'OUT',
+            date: '2026-12-11 14:20',
+            etaDate: {
+              'zh-TW': '2026-12-15 17:00 (美西時間)',
+              en: '2026-12-15 17:00 (PST)',
+              ja: '2026-12-15 17:00（米国太平洋時間）'
+            },
+            purpose: {
+              'zh-TW': '2027 春季學期學費',
+              en: 'Spring 2027 Tuition',
+              ja: '2027年春学期 学費'
+            },
+            recipient: 'UC Berkeley (CalCentral Student Billing)',
+            channel: {
+              'zh-TW': 'Flywire 校方授權銀行轉帳',
+              en: 'Flywire Authorized Bank Transfer',
+              ja: 'Flywire 大学公認銀行振込'
+            },
+            currency: 'USD',
+            targetAmount: 12500,
+            totalTwdPaid: 418036,
+            feeTwd: 0,
+            stage: 2,
+            statusKey: 'PROCESSING',
+            delayNote: null,
+            timeline: [
+              { label: { 'zh-TW': '已建立 Flywire 鎖匯訂單', en: 'Flywire rate-locked order created', ja: 'Flywire レート固定注文作成' }, time: '12/11 14:20', done: true },
+              { label: { 'zh-TW': '臺灣銀行匯出審核完成', en: 'Bank of Taiwan outbound verification cleared', ja: '台湾銀行 送金審査完了' }, time: '12/11 16:05', done: true },
+              { label: { 'zh-TW': '跨境清算並傳送至校方帳務系統', en: 'Clearing & delivering to CalCentral', ja: '国際決済中・大学システムへ送信中' }, time: '12/13', done: true },
+              { label: { 'zh-TW': 'UC Berkeley CalCentral 銷帳完成', en: 'CalCentral tuition reconciled', ja: 'CalCentral 学費消込完了' }, time: 'ETA 12/15', done: false }
+            ]
+          },
+          {
+            id: 'BTR-20261209-5410',
+            typeKey: 'OUT',
+            date: '2026-12-09 10:15',
+            etaDate: {
+              'zh-TW': '2026-12-14 16:00 (因美國週末休市順延 1 工作天)',
+              en: '2026-12-14 16:00 (Delayed 1 business day due to US weekend)',
+              ja: '2026-12-14 16:00（米国週末休業のため1営業日順延）'
+            },
+            purpose: {
+              'zh-TW': '柏克萊校外公寓春季押金與房租',
+              en: 'Berkeley Off-Campus Apartment Deposit & Rent',
+              ja: 'バークレー校外アパート敷金・家賃'
+            },
+            recipient: 'Berkeley Durant Ave Student Housing',
+            channel: {
+              'zh-TW': '國泰世華網銀電匯 (OUR 全額到行)',
+              en: 'Cathay United Online Wire (OUR Full Arrival)',
+              ja: '国泰世華ネット銀行電信送金（OUR 全額着金）'
+            },
+            currency: 'USD',
+            targetAmount: 2400,
+            totalTwdPaid: 80396,
+            feeTwd: 800,
+            stage: 2,
+            statusKey: 'DELAYED',
+            delayNote: {
+              'zh-TW': '因適逢美國銀行週末非營業時段，中轉行將於美西週一上午優先解款入帳；已啟用 OUR 全額保障，不會扣除房租本金。',
+              en: 'Delayed due to US bank weekend closure; intermediary bank will release funds Monday morning PST. OUR full-amount protection is active.',
+              ja: '米国銀行の週末休業により、中継銀行は月曜午前（米国時間）に優先入金します。OUR全額保証により元本は控除されません。'
+            },
+            timeline: [
+              { label: { 'zh-TW': '網銀送出全額到行電匯', en: 'Submitted OUR online wire', ja: 'ネット銀行で OUR 送金を申請' }, time: '12/09 10:15', done: true },
+              { label: { 'zh-TW': 'SWIFT 電文已拍發', en: 'SWIFT MT103 dispatched', ja: 'SWIFT 電文送信完了' }, time: '12/09 14:40', done: true },
+              { label: { 'zh-TW': '美國中轉行待營業日解款 (順延)', en: 'Pending US business day release (Delayed)', ja: '米国中継銀行 営業日待ち（順延）' }, time: '12/12', done: true },
+              { label: { 'zh-TW': '房東帳戶足額入帳', en: 'Full amount credited to landlord', ja: '家主口座へ全額着金' }, time: 'ETA 12/14', done: false }
+            ]
+          },
+          {
+            id: 'BTR-20261118-1042',
+            typeKey: 'IN',
+            date: '2026-11-18 09:45',
+            etaDate: {
+              'zh-TW': '2026-11-19 11:20 (已入帳)',
+              en: '2026-11-19 11:20 (Credited)',
+              ja: '2026-11-19 11:20（着金済）'
+            },
+            purpose: {
+              'zh-TW': '家人匯入柏克萊日常與書籍生活費',
+              en: 'Family Transfer for Living & Books',
+              ja: '家族からの生活費・書籍代仕送り'
+            },
+            recipient: 'Bank of America (Berkeley Branch)',
+            channel: {
+              'zh-TW': 'LINE Bank 匯美全額到行專案',
+              en: 'LINE Bank US Remittance (Full Arrival)',
+              ja: 'LINE Bank 米国送金プロジェクト（全額着金）'
+            },
+            currency: 'USD',
+            targetAmount: 3000,
+            totalTwdPaid: 99690,
+            feeTwd: 150,
+            stage: 3,
+            statusKey: 'COMPLETED',
+            delayNote: null,
+            timeline: [
+              { label: { 'zh-TW': '台灣端送出匯美申請', en: 'US wire submitted in Taiwan', ja: '台湾側で送金申請完了' }, time: '11/18 09:45', done: true },
+              { label: { 'zh-TW': '外匯審核通過', en: 'FX compliance approved', ja: '外国為替審査通過' }, time: '11/18 11:30', done: true },
+              { label: { 'zh-TW': '跨境清算完成', en: 'Cross-border clearing completed', ja: '国際決済完了' }, time: '11/19 04:15', done: true },
+              { label: { 'zh-TW': 'Bank of America 足額收款 USD 3,000', en: 'Bank of America credited USD 3,000', ja: 'Bank of America へ USD 3,000 全額着金' }, time: '11/19 11:20', done: true }
+            ]
+          },
+          {
+            id: 'BTR-20260814-0923',
+            typeKey: 'OUT',
+            date: '2026-08-14 11:10',
+            etaDate: {
+              'zh-TW': '2026-08-17 15:00 (已銷帳)',
+              en: '2026-08-17 15:00 (Settled)',
+              ja: '2026-08-17 15:00（消込完了）'
+            },
+            purpose: {
+              'zh-TW': '2026 秋季學期學費',
+              en: 'Fall 2026 Tuition',
+              ja: '2026年秋学期 学費'
+            },
+            recipient: 'UC Berkeley (CalCentral Student Billing)',
+            channel: {
+              'zh-TW': 'Flywire 校方授權銀行轉帳',
+              en: 'Flywire Authorized Bank Transfer',
+              ja: 'Flywire 大学公認銀行振込'
+            },
+            currency: 'USD',
+            targetAmount: 12500,
+            totalTwdPaid: 416950,
+            feeTwd: 0,
+            stage: 3,
+            statusKey: 'COMPLETED',
+            delayNote: null,
+            timeline: [
+              { label: { 'zh-TW': '建立秋季學費鎖匯單', en: 'Created Fall tuition quote', ja: '秋学期学費見積作成' }, time: '08/14 11:10', done: true },
+              { label: { 'zh-TW': '匯出款項核驗完成', en: 'Outbound funds verified', ja: '送金確認完了' }, time: '08/14 15:20', done: true },
+              { label: { 'zh-TW': '資金送達 UC Berkeley', en: 'Funds delivered to UC Berkeley', ja: 'UC バークレー校へ着金' }, time: '08/16 21:00', done: true },
+              { label: { 'zh-TW': 'CalCentral 秋季學費銷帳完成', en: 'Fall tuition settled in CalCentral', ja: 'CalCentral 秋学期学費消込完了' }, time: '08/17 15:00', done: true }
+            ]
+          }
+        ],
+
+        notifications: [
+          {
+            id: 'n-1',
+            category: 'DELAY',
+            txId: 'BTR-20261209-5410',
+            unread: true,
+            time: '12/12 21:10',
+            title: {
+              'zh-TW': '延遲提醒：柏克萊公寓房租順延入帳',
+              en: 'Delay Alert: Berkeley Rent Transfer Deferred',
+              ja: '遅延通知：バークレー家賃送金の着金順延'
+            },
+            body: {
+              'zh-TW': 'BTR-20261209-5410（Berkeley Housing USD 2,400）因適逢美西週末銀行休市，預計順延至 12/14 週一入帳，OUR 全額保障有效。',
+              en: 'BTR-20261209-5410 (Berkeley Housing USD 2,400) is deferred to Monday 12/14 due to US bank weekend closure. OUR protection remains active.',
+              ja: 'BTR-20261209-5410（USD 2,400）は米国銀行の週末休業により 12/14 月曜着金予定です。OUR 全額保証が有効です。'
+            }
+          },
+          {
+            id: 'n-2',
+            category: 'PROGRESS',
+            txId: 'BTR-20261211-8821',
+            unread: true,
+            time: '12/12 09:30',
+            title: {
+              'zh-TW': '金流進度：UC Berkeley 春季學費傳送中',
+              en: 'Progress: UC Berkeley Spring Tuition In Transit',
+              ja: '送金進捗：UC バークレー春学期学費 送金中'
+            },
+            body: {
+              'zh-TW': 'BTR-20261211-8821（UC Berkeley USD 12,500）正傳送至校方 CalCentral 帳務系統，預計 12/15 完成銷帳。',
+              en: 'BTR-20261211-8821 (UC Berkeley USD 12,500) is transmitting to CalCentral. Expected settlement: 12/15.',
+              ja: 'BTR-20261211-8821（USD 12,500）は CalCentral 会計システムへ送信中です。12/15 消込完了予定。'
+            }
+          },
+          {
+            id: 'n-3',
+            category: 'FX_PLAN',
+            txId: null,
+            unread: true,
+            time: '12/11 16:45',
+            title: {
+              'zh-TW': '換匯計畫：美元匯率接近您設定的分批買入區間',
+              en: 'FX Plan: USD Rate Approaching Your Target Zone',
+              ja: '両替プラン：USD レートが目標レンジに接近中'
+            },
+            body: {
+              'zh-TW': '目前 USD/TWD 即期賣出為 33.165，當回落至 32.950 時可先於臺灣銀行網銀換匯存入外幣帳戶鎖定成本。',
+              en: 'Current USD/TWD spot sell is 33.165. When it dips to 32.950, convert via Bank of Taiwan online banking to lock in your rate.',
+              ja: '現在の USD/TWD 売レートは 33.165 です。32.950 まで下がったら台湾銀行ネット銀行で外貨口座へ両替できます。'
+            }
+          },
+          {
+            id: 'n-4',
+            category: 'PROGRESS',
+            txId: 'BTR-20261118-1042',
+            unread: false,
+            time: '11/19 11:25',
+            title: {
+              'zh-TW': '收款完成：美國生活費 USD 3,000 已入帳',
+              en: 'Credited: US Living Funds USD 3,000 Received',
+              ja: '受取完了：米国生活費 USD 3,000 着金済'
+            },
+            body: {
+              'zh-TW': 'BTR-20261118-1042（本人美國帳戶 Bank of America）已確認足額入帳 USD 3,000。',
+              en: 'BTR-20261118-1042 (Bank of America) confirmed full credit of USD 3,000.',
+              ja: 'BTR-20261118-1042（Bank of America）へ USD 3,000 の全額着金が確認されました。'
+            }
+          },
+          {
+            id: 'n-5',
+            category: 'PROGRESS',
+            txId: 'BTR-20260814-0923',
+            unread: false,
+            time: '08/17 15:05',
+            title: {
+              'zh-TW': '銷帳完成：UC Berkeley 秋季學費已核銷',
+              en: 'Settled: UC Berkeley Fall Tuition Reconciled',
+              ja: '消込完了：UC バークレー秋学期学費 納入済'
+            },
+            body: {
+              'zh-TW': 'BTR-20260814-0923（UC Berkeley USD 12,500）已於 CalCentral 顯示繳清。',
+              en: 'BTR-20260814-0923 (UC Berkeley USD 12,500) is marked Paid in CalCentral.',
+              ja: 'BTR-20260814-0923（USD 12,500）は CalCentral 上で納入完了となりました。'
+            }
+          }
+        ],
+
+        boundBanks: [
+          {
+            id: 'bank-bot',
+            bankName: { 'zh-TW': '臺灣銀行', en: 'Bank of Taiwan', ja: '台湾銀行' },
+            accountLabel: { 'zh-TW': '台幣＋外幣綜合存款帳戶 (末四碼 2084)', en: 'TWD + FX Composite Account (****2084)', ja: 'TWD＋外貨総合口座（末尾 2084）' },
+            syncTime: { 'zh-TW': '今日 21:45 唯讀同步', en: 'Synced 21:45 Today (Read-only)', ja: '本日 21:45 同期済（読取専用）' },
+            balances: [
+              { currency: 'TWD', amount: 580000 },
+              { currency: 'USD', amount: 4500 }
+            ]
+          },
+          {
+            id: 'bank-cathay',
+            bankName: { 'zh-TW': '國泰世華銀行', en: 'Cathay United Bank', ja: '国泰世華銀行' },
+            accountLabel: { 'zh-TW': 'CUBE 網銀台幣＋外幣帳戶 (末四碼 9152)', en: 'CUBE TWD + FX Account (****9152)', ja: 'CUBE TWD＋外貨口座（末尾 9152）' },
+            syncTime: { 'zh-TW': '今日 21:45 唯讀同步', en: 'Synced 21:45 Today (Read-only)', ja: '本日 21:45 同期済（読取専用）' },
+            balances: [
+              { currency: 'TWD', amount: 210000 },
+              { currency: 'USD', amount: 6000 }
+            ]
+          },
+          {
+            id: 'bank-bofa',
+            bankName: { 'zh-TW': 'Bank of America (美國)', en: 'Bank of America (US)', ja: 'Bank of America（米国）' },
+            accountLabel: { 'zh-TW': 'Advantage Banking 學生帳戶 (末四碼 4410)', en: 'Advantage Banking Student (****4410)', ja: 'Advantage 学生口座（末尾 4410）' },
+            syncTime: { 'zh-TW': '今日 21:45 唯讀同步', en: 'Synced 21:45 Today (Read-only)', ja: '本日 21:45 同期済（読取専用）' },
+            balances: [
+              { currency: 'USD', amount: 2850 }
+            ]
+          }
+        ],
+
+        reserveItems: [
+          { id: 'res-1', title: { 'zh-TW': 'UC Berkeley 下學期應繳學費', en: 'UC Berkeley Next-Term Tuition', ja: 'UC バークレー 次学期学費' }, currency: 'USD', amount: 12500, checked: true },
+          { id: 'res-2', title: { 'zh-TW': '柏克萊校外公寓整學期住宿費', en: 'Berkeley Off-Campus Housing (Term)', ja: 'バークレー校外アパート家賃（1学期分）' }, currency: 'USD', amount: 5400, checked: true },
+          { id: 'res-3', title: { 'zh-TW': '下學期校園醫療保險 (SHIP) 與書籍費', en: 'Campus Health Insurance (SHIP) & Books', ja: '大学医療保険 (SHIP) ＆ 書籍代' }, currency: 'USD', amount: 1850, checked: false },
+          { id: 'res-4', title: { 'zh-TW': '暑假返台來回學生機票預留', en: 'Summer Round-Trip Flight to Taiwan', ja: '夏休み台湾往復航空券' }, currency: 'TWD', amount: 38000, checked: false }
+        ],
+
+        alertPreviewCurrency: 'USD',
+        rateAlerts: [
+          { id: 'ra-1', currency: 'USD', targetRate: 32.950, note: { 'zh-TW': '換美金存入臺銀外幣帳戶備付學費', en: 'Buy USD into BoT FX account for tuition', ja: '学費用に台湾銀行外貨口座へUSD両替' }, active: true, triggered: false },
+          { id: 'ra-2', currency: 'JPY', targetRate: 0.2080, note: { 'zh-TW': '畢業旅行日圓旅費分批換匯', en: 'Grad trip JPY batch conversion', ja: '卒業旅行用の日本円分割両替' }, active: true, triggered: true }
+        ]
+      };
+    }
+
+    let state = loadSavedState();
+    let costChartInstance = null;
+    let rateTrendInstance = null;
+    let currentReceiptCopyText = '';
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem('better_sa_platform_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.transactions && parsed.boundBanks && parsed.reserveItems) {
+            return Object.assign(createDefaultState(), parsed);
+          }
+        }
+      } catch (err) {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('better_sa_platform_v4', JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function fmtNum(n, decimals = 0) {
+      const val = Number(n);
+      if (!Number.isFinite(val)) return '0';
+      const locale = state.lang === 'en' ? 'en-US' : state.lang === 'ja' ? 'ja-JP' : 'zh-TW';
+      return val.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toTwdEquiv(amount, currency) {
+      return Number(amount || 0) * ((FX_RATES[currency] || FX_RATES.TWD).spotSell);
+    }
+
+    function showToast(title, message, tone = 'navy') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        navy: 'bg-[#1D314F] text-white border-[#D49A6A]',
+        success: 'bg-emerald-800 text-white border-emerald-400',
+        warn: 'bg-amber-800 text-white border-amber-300',
+        danger: 'bg-rose-800 text-white border-rose-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl p-3.5 border-l-4 shadow-lg transition-all duration-300 ${colors[tone] || colors.navy}`;
+      el.innerHTML = `<div class="font-bold text-xs">${escapeHtml(title)}</div><div class="text-xs opacity-90 mt-0.5">${escapeHtml(message)}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function copyTextSafe(text, label = '') {
+      const msgTitle = tObj({ 'zh-TW': '已複製', en: 'Copied', ja: 'コピー完了' });
+      const msgBody = tObj({
+        'zh-TW': `已複製${label}至剪貼簿。`,
+        en: `${label || 'Content'} copied to clipboard.`,
+        ja: `${label || '内容'}をクリップボードにコピーしました。`
+      });
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(msgTitle, msgBody, 'success');
+        } catch (e) {}
+        ta.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msgTitle, msgBody, 'success')).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // STATIC & SELECT TRANSLATION SYNCHRONIZER
+    // =========================================================================
+    function applyStaticTranslations() {
+      document.documentElement.lang = t('htmlLang');
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.getAttribute('data-i18n-title'));
+      });
+
+      // Language Switcher Buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = active
+          ? 'lang-btn px-2 py-1 rounded-md text-[11px] font-bold transition bg-white text-[#1D314F]'
+          : 'lang-btn px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-300 hover:text-white';
+      });
+
+      // Populate Select Options in Active Language
+      const curSel = document.getElementById('calcCurrencySelect');
+      const curPrev = state.currency || 'USD';
+      const spotLabel = tObj({ 'zh-TW': '即期', en: 'Spot', ja: '電信売' });
+      curSel.innerHTML = ['USD', 'CAD', 'GBP', 'EUR', 'JPY', 'AUD'].map(code => {
+        const fx = FX_RATES[code];
+        return `<option value="${code}">${code} ${escapeHtml(tObj(fx.name))}（${spotLabel} ${fx.spotSell.toFixed(code === 'JPY' ? 4 : 3)}）</option>`;
+      }).join('');
+      curSel.value = curPrev;
+
+      const histSel = document.getElementById('historyStatusFilter');
+      const histPrev = state.historyStatusFilter || 'ALL';
+      histSel.innerHTML = `
+        <option value="ALL">${escapeHtml(t('m3FilterAll'))}</option>
+        <option value="PROCESSING">${escapeHtml(t('m3FilterProcessing'))}</option>
+        <option value="DELAYED">${escapeHtml(t('m3FilterDelayed'))}</option>
+        <option value="COMPLETED">${escapeHtml(t('m3FilterCompleted'))}</option>
+      `;
+      histSel.value = histPrev;
+
+      const resCurSel = document.getElementById('reserveCurrencyInput');
+      const resCurPrev = resCurSel.value || 'USD';
+      resCurSel.innerHTML = ['USD', 'TWD', 'CAD', 'GBP', 'JPY', 'EUR'].map(code => {
+        return `<option value="${code}">${code} ${escapeHtml(tObj(FX_RATES[code].name))}</option>`;
+      }).join('');
+      resCurSel.value = resCurPrev;
+
+      const alertCurSel = document.getElementById('alertCurrencySelect');
+      const alertCurPrev = state.alertPreviewCurrency || 'USD';
+      alertCurSel.innerHTML = ['USD', 'JPY', 'CAD', 'GBP', 'EUR'].map(code => {
+        return `<option value="${code}">${code} / TWD ${escapeHtml(tObj(FX_RATES[code].name))}</option>`;
+      }).join('');
+      alertCurSel.value = alertCurPrev;
+
+      const oauthSel = document.getElementById('oauthBankSelect');
+      const oauthPrev = oauthSel.value || 'ESUN';
+      oauthSel.innerHTML = Object.keys(AVAILABLE_OAUTH_BANKS).map(k => {
+        return `<option value="${k}">${escapeHtml(tObj(AVAILABLE_OAUTH_BANKS[k].optionLabel))}</option>`;
+      }).join('');
+      oauthSel.value = oauthPrev;
+    }
+
+    // =========================================================================
+    // HEADER AUTH & BELL NOTIFICATION POPOVER
+    // =========================================================================
+    function renderHeaderAndBell() {
+      const authArea = document.getElementById('headerAuthArea');
+      if (state.isLoggedIn) {
+        authArea.innerHTML = `
+          <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/10 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="font-semibold">${escapeHtml(state.userProfile.name)}</span>
+          </div>
+          <button type="button" id="logoutBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 transition whitespace-nowrap">
+            ${escapeHtml(t('authLogout'))}
+          </button>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button type="button" id="openLoginModalBtn" class="px-3.5 py-1.5 rounded-lg bg-[#D49A6A] hover:bg-[#c38858] text-[#16263E] text-xs font-extrabold transition whitespace-nowrap">
+            ${escapeHtml(t('authLogin'))}
+          </button>
+        `;
+      }
+
+      const unreadCount = state.isLoggedIn ? state.notifications.filter(n => n.unread).length : 0;
+      const badge = document.getElementById('unreadNotifBadge');
+      badge.textContent = String(unreadCount);
+      badge.classList.toggle('hidden', unreadCount === 0);
+
+      document.querySelectorAll('.bell-cat-btn').forEach(btn => {
+        const active = btn.dataset.bcat === state.bellCategory;
+        btn.className = active
+          ? 'bell-cat-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#1D314F] text-white'
+          : 'bell-cat-btn py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F4F0] text-slate-600 hover:bg-[#ECE7E0]';
+      });
+
+      const listEl = document.getElementById('bellNotifList');
+      if (!state.isLoggedIn) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center space-y-2.5">
+            <p class="text-xs text-slate-500">${escapeHtml(t('bellGuestText'))}</p>
+            <button type="button" class="trigger-login-btn px-3.5 py-1.5 rounded-lg bg-[#1D314F] text-white text-xs font-bold">${escapeHtml(t('bellLoginNow'))}</button>
+          </div>
+        `;
+        return;
+      }
+
+      const catLabelMap = {
+        DELAY: { text: t('bellDelay'), cls: 'bg-amber-100 text-amber-900' },
+        PROGRESS: { text: t('bellProgress'), cls: 'bg-blue-100 text-blue-900' },
+        FX_PLAN: { text: t('bellFxPlan'), cls: 'bg-emerald-100 text-emerald-800' }
+      };
+
+      const filtered = state.notifications.filter(n => state.bellCategory === 'ALL' || n.category === state.bellCategory);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">${escapeHtml(t('bellEmpty'))}</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(n => {
+          const tag = catLabelMap[n.category] || catLabelMap.PROGRESS;
+          return `
+            <button type="button" data-notif-id="${n.id}" class="bell-notif-item w-full text-left px-4 py-3 transition flex items-start gap-2.5 ${
+              n.unread ? 'bg-[#F6F4F0]/90 hover:bg-[#ECE7E0]/70' : 'bg-white hover:bg-slate-50 opacity-70'
+            }">
+              <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.unread ? 'bg-[#D49A6A]' : 'bg-transparent'}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tag.cls}">${escapeHtml(tag.text)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHtml(n.time)}</span>
+                </div>
+                <div class="text-xs font-bold text-[#1D314F] mt-1">${escapeHtml(tObj(n.title))}</div>
+                <div class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(tObj(n.body))}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // MODULE 1: SMART REMITTANCE RECOMMENDATION (Read-Only Comparison Only)
+    // =========================================================================
+    function computeRemittanceOptions() {
+      const cur = state.currency;
+      const fx = FX_RATES[cur] || FX_RATES.USD;
+      const rawAmt = Math.max(10, Number(state.calcAmount) || 1000);
+      const isOutbound = state.direction === 'OUTBOUND';
+      const isReceiveExact = state.calcMode === 'RECEIVE_EXACT';
+      const isTuition = state.purpose === 'tuition';
+      const options = [];
+
+      if (isOutbound) {
+        const evalOutbound = (cfg) => {
+          let sendTwdTotal = 0;
+          let netForeignReceived = 0;
+          let explicitFeeTwd = cfg.calcFeeTwd(rawAmt, fx);
+          let spreadCostTwd = 0;
+          let shortPayWarning = false;
+
+          if (isReceiveExact) {
+            netForeignReceived = Math.max(0, rawAmt - cfg.intermediaryDeductForeign);
+            if (cfg.intermediaryDeductForeign > 0) shortPayWarning = true;
+            sendTwdTotal = Math.round(rawAmt * cfg.effectiveRate + explicitFeeTwd);
+            spreadCostTwd = Math.max(0, Math.round((cfg.effectiveRate - fx.mid) * rawAmt));
+          } else {
+            sendTwdTotal = Math.round(rawAmt);
+            const availableForFx = Math.max(0, sendTwdTotal - explicitFeeTwd);
+            const grossForeign = availableForFx / cfg.effectiveRate;
+            netForeignReceived = Math.max(0, grossForeign - cfg.intermediaryDeductForeign);
+            if (cfg.intermediaryDeductForeign > 0) shortPayWarning = true;
+            spreadCostTwd = Math.max(0, Math.round(availableForFx - grossForeign * fx.mid));
+          }
+          const intermediaryLossTwd = Math.round(cfg.intermediaryDeductForeign * fx.mid);
+          return Object.assign({}, cfg, {
+            sendTwdTotal,
+            netForeignReceived,
+            explicitFeeTwd: Math.round(explicitFeeTwd),
+            spreadCostTwd,
+            intermediaryLossTwd,
+            totalExtraCostTwd: Math.round(explicitFeeTwd + spreadCostTwd + intermediaryLossTwd),
+            shortPayWarning
+          });
+        };
+
+        options.push(evalOutbound({
+          id: 'flywire_bank',
+          name: {
+            'zh-TW': 'Flywire 校方授權平台（銀行轉帳）',
+            en: 'Flywire University Platform (Bank Transfer)',
+            ja: 'Flywire 大学公認プラットフォーム（銀行振込）'
+          },
+          effectiveRate: Number((fx.mid * 1.0112).toFixed(5)),
+          calcFeeTwd: () => 0,
+          intermediaryDeductForeign: 0,
+          daysMin: 2,
+          daysLabel: { 'zh-TW': '2-3 工作天', en: '2-3 business days', ja: '2〜3 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 100,
+          eligible: isTuition,
+          riskLevel: 'LOW',
+          riskNotes: {
+            'zh-TW': '直接串接多數歐美名校系統並鎖匯 72 小時，100% 足額銷帳；請勿混入個人生活費。',
+            en: 'Integrates directly with university billing with 72-hour rate lock and 100% full settlement; do not include living expenses.',
+            ja: '欧米の主要大学システムと直接連携し、72時間レート固定・100%全額消込に対応。生活費の混入は不可。'
+          }
+        }));
+
+        options.push(evalOutbound({
+          id: 'cathay_our',
+          name: {
+            'zh-TW': '國泰世華網銀電匯（OUR 全額到行）',
+            en: 'Cathay United Online Wire (OUR Full Arrival)',
+            ja: '国泰世華ネット銀行電信送金（OUR 全額着金）'
+          },
+          effectiveRate: fx.spotSell,
+          calcFeeTwd: () => 800,
+          intermediaryDeductForeign: 0,
+          daysMin: 1,
+          daysLabel: { 'zh-TW': '1-3 工作天', en: '1-3 business days', ja: '1〜3 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 88,
+          eligible: state.qualTwBank,
+          riskLevel: isTuition ? 'MEDIUM' : 'LOW',
+          riskNotes: isTuition
+            ? {
+                'zh-TW': '網銀全額到行固定 NT$800（免中轉扣費），但多倫多大學與 UC Berkeley 等校不受理學生直接電匯，匯前請先用「學費助手」確認。',
+                en: 'Flat NT$800 OUR fee avoids intermediary deductions, but schools like U of T and UC Berkeley reject direct wires. Check Tuition Assistant first.',
+                ja: 'ネット銀行全額着金は一律 NT$800 ですが、トロント大学や UC バークレー校は直接電信送金不可のため、学費アシスタントで事前確認してください。'
+              }
+            : {
+                'zh-TW': '固定 NT$800 全額到行搭配即期賣出匯率，大額匯出生活費或房租成本極低。',
+                en: 'Flat NT$800 OUR fee with spot sell rate—very cost-effective for large living expense or rent wires.',
+                ja: '一律 NT$800 の全額着金と電信売レートの組み合わせで、大口の生活費・家賃送金に非常に有利です。'
+              }
+        }));
+
+        options.push(evalOutbound({
+          id: 'bot_our',
+          name: {
+            'zh-TW': '臺灣銀行國際電匯（OUR 全額入帳）',
+            en: 'Bank of Taiwan International Wire (OUR)',
+            ja: '台湾銀行 国際電信送金（OUR 全額着金）'
+          },
+          effectiveRate: fx.spotSell,
+          calcFeeTwd: (amt, rateObj) => {
+            const baseTwd = isReceiveExact ? amt * rateObj.spotSell : amt;
+            return Math.min(800, Math.max(150, Math.round(baseTwd * 0.0005))) + 300 + Math.round(rateObj.ourFeeForeign * rateObj.spotSell);
+          },
+          intermediaryDeductForeign: 0,
+          daysMin: 2,
+          daysLabel: { 'zh-TW': '2-4 工作天', en: '2-4 business days', ja: '2〜4 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 86,
+          eligible: state.qualTwBank,
+          riskLevel: isTuition ? 'MEDIUM' : 'LOW',
+          riskNotes: {
+            'zh-TW': '匯費 0.05%（NT$150-800）＋郵電費 NT$300＋國外 OUR 全額費。適合支援多元外幣與習慣公股臨櫃服務者。',
+            en: '0.05% wire fee (NT$150-800) + NT$300 cable + foreign OUR charge. Supports multiple currencies and counter service.',
+            ja: '送金手数料 0.05%（NT$150〜800）＋電信料 NT$300＋海外 OUR 手数料。多通貨対応で窓口サポートも充実。'
+          }
+        }));
+
+        options.push(evalOutbound({
+          id: 'linebank_us',
+          name: {
+            'zh-TW': 'LINE Bank 匯美專案（全額到行）',
+            en: 'LINE Bank US Remittance (Full Arrival)',
+            ja: 'LINE Bank 米国送金プロジェクト（全額着金）'
+          },
+          effectiveRate: Number((fx.spotSell + 0.015).toFixed(4)),
+          calcFeeTwd: () => 150,
+          intermediaryDeductForeign: 0,
+          daysMin: 1,
+          daysLabel: { 'zh-TW': '1-2 工作天', en: '1-2 business days', ja: '1〜2 営業日' },
+          fullArrival: true,
+          tuitionFitScore: isTuition ? 78 : 98,
+          eligible: state.qualTwBank && cur === 'USD',
+          riskLevel: isTuition ? 'MEDIUM' : 'LOW',
+          riskNotes: {
+            'zh-TW': '2026 專案手續費 NT$150 全額到行，極適合匯美金生活費；若繳美國大學學費，建議先匯本人美國帳戶再扣款。',
+            en: '2026 promo NT$150 flat full-arrival fee for USD. Ideal for living funds; for tuition, send to your own US account first.',
+            ja: '2026年キャンペーン手数料 NT$150 で全額着金。生活費に最適で、学費の場合は自分の米国口座へ送金後の支払いが推奨です。'
+          }
+        }));
+
+        options.push(evalOutbound({
+          id: 'wise_transfer',
+          name: {
+            'zh-TW': 'Wise 國際匯款（市場中間價）',
+            en: 'Wise International Transfer (Mid-Market)',
+            ja: 'Wise 海外送金（市場仲値レート）'
+          },
+          effectiveRate: fx.mid,
+          calcFeeTwd: (amt, rateObj) => {
+            const baseTwd = isReceiveExact ? amt * rateObj.mid : amt;
+            return baseTwd * 0.0058 + (state.qualForeignBank ? 0 : Math.round(800 + 6.11 * FX_RATES.USD.spotSell));
+          },
+          intermediaryDeductForeign: 0,
+          daysMin: 1,
+          daysLabel: state.qualForeignBank
+            ? { 'zh-TW': '當日 - 1 工作天', en: 'Same day - 1 business day', ja: '即日〜1 営業日' }
+            : { 'zh-TW': '2-4 工作天', en: '2-4 business days', ja: '2〜4 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 76,
+          eligible: state.qualForeignBank || state.qualTwBank,
+          riskLevel: state.qualForeignBank ? 'LOW' : 'MEDIUM',
+          riskNotes: {
+            'zh-TW': 'Wise 不支援新台幣 (TWD) 直接入金；從台灣匯入須先走銀行電匯＋Wise 美金收款費 6.11 USD，但抵達海外後分多筆付房租與生活費很划算。',
+            en: 'Wise does not support direct TWD top-ups; funding from Taiwan requires a SWIFT wire + USD 6.11 receive fee, but great for splitting rent/living overseas.',
+            ja: 'Wise は台湾ドル (TWD) の直接入金に非対応です。台湾からは銀行送金＋USD 6.11 の受取手数料がかかりますが、海外での分割支払いに便利です。'
+          }
+        }));
+
+        const deductSample = cur === 'JPY' ? 2500 : 18;
+        options.push(evalOutbound({
+          id: 'bank_sha',
+          name: {
+            'zh-TW': '一般銀行電匯（SHA 非全額）',
+            en: 'Standard Bank Wire (SHA Non-Full)',
+            ja: '一般銀行電信送金（SHA 控除あり）'
+          },
+          effectiveRate: fx.spotSell,
+          calcFeeTwd: () => 300,
+          intermediaryDeductForeign: deductSample,
+          daysMin: 2,
+          daysLabel: { 'zh-TW': '2-5 工作天', en: '2-5 business days', ja: '2〜5 営業日' },
+          fullArrival: false,
+          tuitionFitScore: 30,
+          eligible: state.qualTwBank,
+          riskLevel: 'HIGH',
+          riskNotes: {
+            'zh-TW': `中轉行會直接內扣約 ${deductSample} ${cur}，導致學校實收金額不足而無法完成註冊，繳學費切勿選用。`,
+            en: `Intermediary banks deduct ~${deductSample} ${cur}, causing tuition shortfall and registration holds. Avoid for tuition.`,
+            ja: `中継銀行が約 ${deductSample} ${cur} を差し引くため学費不足となり登録できない恐れがあります。学費払いには非推奨です。`
+          }
+        }));
+
+        options.push(evalOutbound({
+          id: 'revolut_app',
+          name: {
+            'zh-TW': 'Revolut 多幣別帳戶',
+            en: 'Revolut Multi-Currency Account',
+            ja: 'Revolut マルチカレンシー口座'
+          },
+          effectiveRate: fx.mid,
+          calcFeeTwd: (amt, rateObj) => {
+            const baseTwd = isReceiveExact ? amt * rateObj.mid : amt;
+            return baseTwd > 42790 ? (baseTwd - 42790) * 0.01 : 0;
+          },
+          intermediaryDeductForeign: 0,
+          daysMin: 1,
+          daysLabel: { 'zh-TW': '即時 - 1 工作天', en: 'Instant - 1 business day', ja: '即時〜1 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 55,
+          eligible: state.qualResidency && state.qualForeignBank,
+          riskLevel: 'MEDIUM',
+          riskNotes: {
+            'zh-TW': '取得留學國居留證開戶後適合日常刷卡與分帳；週末換匯另收 1% 附加費。',
+            en: 'Requires residency in supported countries; convenient for daily card spending, with a 1% weekend FX markup.',
+            ja: '留学先の在留資格取得後の開設に適しています。日常決済に便利ですが週末の両替は1%の手数料がかかります。'
+          }
+        }));
+
+        options.push(evalOutbound({
+          id: 'paypal_xfer',
+          name: {
+            'zh-TW': 'PayPal 跨國轉帳',
+            en: 'PayPal Cross-Border Transfer',
+            ja: 'PayPal 国際送金'
+          },
+          effectiveRate: Number((fx.mid * 1.038).toFixed(5)),
+          calcFeeTwd: (amt, rateObj) => Math.round((isReceiveExact ? amt * rateObj.mid : amt) * 0.034 + 150),
+          intermediaryDeductForeign: 0,
+          daysMin: 1,
+          daysLabel: { 'zh-TW': '即時入帳', en: 'Instant', ja: '即時着金' },
+          fullArrival: true,
+          tuitionFitScore: 15,
+          eligible: !isTuition,
+          riskLevel: 'HIGH',
+          riskNotes: {
+            'zh-TW': '含約 3.8% 貨幣轉換加價與跨國手續費，不適合大額留學匯款。',
+            en: 'Includes ~3.8% currency conversion spread plus cross-border fees; unsuitable for large study transfers.',
+            ja: '約 3.8% の通貨換算スプレッドと手数料がかかるため、大口の留学送金には不向きです。'
+          }
+        }));
+      } else {
+        const evalInbound = (cfg) => {
+          let foreignSendTotal = 0;
+          let netTwdReceived = 0;
+          let explicitFeeTwd = 0;
+          let spreadCostTwd = 0;
+          if (isReceiveExact) {
+            netTwdReceived = Math.round(rawAmt);
+            const foreignBeforeFee = (netTwdReceived + cfg.twInwardFeeTwd) / cfg.effectiveBuyRate;
+            foreignSendTotal = foreignBeforeFee + cfg.overseasFeeForeign;
+            explicitFeeTwd = Math.round(cfg.twInwardFeeTwd + cfg.overseasFeeForeign * fx.mid);
+            spreadCostTwd = Math.max(0, Math.round((fx.mid - cfg.effectiveBuyRate) * foreignBeforeFee));
+          } else {
+            foreignSendTotal = rawAmt;
+            const netForeignArr = Math.max(0, foreignSendTotal - cfg.overseasFeeForeign);
+            netTwdReceived = Math.max(0, Math.round(netForeignArr * cfg.effectiveBuyRate - cfg.twInwardFeeTwd));
+            explicitFeeTwd = Math.round(cfg.twInwardFeeTwd + cfg.overseasFeeForeign * fx.mid);
+            spreadCostTwd = Math.max(0, Math.round((fx.mid - cfg.effectiveBuyRate) * netForeignArr));
+          }
+          return Object.assign({}, cfg, {
+            sendTwdTotal: Math.round(foreignSendTotal * fx.mid),
+            foreignSendTotal,
+            netTwdReceived,
+            netForeignReceived: netTwdReceived,
+            explicitFeeTwd,
+            spreadCostTwd,
+            intermediaryLossTwd: 0,
+            totalExtraCostTwd: explicitFeeTwd + spreadCostTwd,
+            shortPayWarning: false
+          });
+        };
+
+        const wiseInFeeForeign = cur === 'USD' ? 13.39 : (13.39 * FX_RATES.USD.mid + (rawAmt * fx.mid * 0.0055)) / fx.mid;
+        options.push(evalInbound({
+          id: 'wise_inbound_tw',
+          name: {
+            'zh-TW': 'Wise 匯美金入台灣外幣帳戶 ＋ 網銀換台幣',
+            en: 'Wise USD to Taiwan FX Account + Online Conversion',
+            ja: 'Wise 台湾外貨口座へUSD送金 ＋ ネット銀行でTWD両替'
+          },
+          effectiveBuyRate: fx.spotBuy,
+          overseasFeeForeign: Number(wiseInFeeForeign.toFixed(2)),
+          twInwardFeeTwd: 200,
+          daysMin: 1,
+          daysLabel: { 'zh-TW': '1-3 工作天', en: '1-3 business days', ja: '1〜3 営業日' },
+          fullArrival: true,
+          tuitionFitScore: 95,
+          eligible: state.qualTwBank && state.qualResidency,
+          riskLevel: 'LOW',
+          riskNotes: {
+            'zh-TW': 'Wise 匯美金至台灣外幣帳戶約 13.39 USD（已含預估中轉費），入帳後再於網銀換台幣至臺銀繳交北科大學雜費最透明。',
+            en: 'Wise to Taiwan FX account costs ~USD 13.39 incl. intermediary fees; convert to TWD online to pay NTUT tuition transparently.',
+            ja: 'Wise で台湾の外貨口座へ送金すると約 USD 13.39（中継料込）かかり、着金後にネット銀行で TWD に両替して台北科技大の学費を支払うのが最も明瞭です。'
+          }
+        }));
+
+        options.push(evalInbound({
+          id: 'swift_inbound_bot',
+          name: {
+            'zh-TW': '海外銀行直接電匯（匯入臺灣銀行）',
+            en: 'Overseas Bank Direct Wire (to Bank of Taiwan)',
+            ja: '海外銀行から直接電信送金（台湾銀行着金）'
+          },
+          effectiveBuyRate: fx.spotBuy,
+          overseasFeeForeign: Number(((42 * FX_RATES.USD.mid) / fx.mid).toFixed(2)),
+          twInwardFeeTwd: 200,
+          daysMin: 2,
+          daysLabel: { 'zh-TW': '2-5 工作天', en: '2-5 business days', ja: '2〜5 営業日' },
+          fullArrival: false,
+          tuitionFitScore: 85,
+          eligible: state.qualTwBank,
+          riskLevel: 'LOW',
+          riskNotes: {
+            'zh-TW': '臺灣銀行匯入解款費 0.05%（最低 NT$200）；單筆結匯達新台幣 50 萬元以上須填寫央行申報書。',
+            en: 'Bank of Taiwan inward fee is 0.05% (min NT$200); single settlements ≥ NT$500,000 require Central Bank declaration.',
+            ja: '台湾銀行の被仕向送金手数料は 0.05%（最低 NT$200）。1回 NT$50万以上の両替は中央銀行への申告書が必要です。'
+          }
+        }));
+
+        options.push(evalInbound({
+          id: 'ntut_new_card',
+          name: {
+            'zh-TW': '外籍新生海外信用卡線上繳學費系統',
+            en: 'International Freshmen Overseas Credit Card Portal',
+            ja: '外国人新入生向け海外クレジットカード学費決済'
+          },
+          effectiveBuyRate: Number((fx.mid * 0.978).toFixed(5)),
+          overseasFeeForeign: 0,
+          twInwardFeeTwd: 0,
+          daysMin: 3,
+          daysLabel: { 'zh-TW': '約 3-5 工作天銷帳', en: '3-5 business days', ja: '約 3〜5 営業日消込' },
+          fullArrival: true,
+          tuitionFitScore: 72,
+          eligible: isTuition,
+          riskLevel: 'MEDIUM',
+          riskNotes: {
+            'zh-TW': '適合尚未抵台開戶之外籍新生；若為北科大在學生，則改用臺灣銀行學雜費系統（限臺灣發行信用卡、ATM 或臺銀臨櫃）。',
+            en: 'Ideal for incoming freshmen without a Taiwan bank account; enrolled NTUT students use the Bank of Taiwan portal.',
+            ja: 'まだ台湾の銀行口座がない新入生向け。台北科技大の在学生は台湾銀行学雑費ポータルを利用します。'
+          }
+        }));
+
+        options.push(evalInbound({
+          id: 'paypal_inbound_esun',
+          name: {
+            'zh-TW': 'PayPal 收款提領至玉山銀行',
+            en: 'PayPal Withdraw to E.SUN Bank',
+            ja: 'PayPal 受取・玉山銀行へ出金'
+          },
+          effectiveBuyRate: Number((fx.mid * 0.958).toFixed(5)),
+          overseasFeeForeign: Number((rawAmt * 0.039).toFixed(2)),
+          twInwardFeeTwd: 0,
+          daysMin: 3,
+          daysLabel: { 'zh-TW': '3-5 工作天', en: '3-5 business days', ja: '3〜5 営業日' },
+          fullArrival: false,
+          tuitionFitScore: 30,
+          eligible: state.qualTwBank && state.qualResidency,
+          riskLevel: 'HIGH',
+          riskNotes: {
+            'zh-TW': '跨國收款手續費與匯差成本極高，不建議用於留學大額匯款。',
+            en: 'High cross-border fees and FX spread (>6% total); not recommended for large study transfers.',
+            ja: '海外受取手数料と為替スプレッドが非常に高いため、大口の留学資金移動には不向きです。'
+          }
+        }));
+      }
+
+      options.sort((a, b) => {
+        if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+        if (state.priority === 'COST') return a.totalExtraCostTwd - b.totalExtraCostTwd;
+        if (state.priority === 'SPEED') return a.daysMin !== b.daysMin ? a.daysMin - b.daysMin : a.totalExtraCostTwd - b.totalExtraCostTwd;
+        if (a.fullArrival !== b.fullArrival) return a.fullArrival ? -1 : 1;
+        if (Math.abs(b.tuitionFitScore - a.tuitionFitScore) >= 8) return b.tuitionFitScore - a.tuitionFitScore;
+        return a.totalExtraCostTwd - b.totalExtraCostTwd;
+      });
+      return options;
+    }
+
+    function renderModule1() {
+      const cur = state.currency;
+      const fx = FX_RATES[cur] || FX_RATES.USD;
+      const isOutbound = state.direction === 'OUTBOUND';
+      const isReceiveExact = state.calcMode === 'RECEIVE_EXACT';
+
+      document.getElementById('currencySelectLabel').textContent = isOutbound ? t('m1CurrencyOutbound') : t('m1CurrencyInbound');
+      document.getElementById('calcAmountLabel').textContent = isOutbound
+        ? (isReceiveExact
+            ? tObj({ 'zh-TW': `收款方實收金額 (${cur})`, en: `Recipient Net Received (${cur})`, ja: `受取人実質受取額 (${cur})` })
+            : tObj({ 'zh-TW': '預計匯出總預算 (TWD)', en: 'Total Send Budget (TWD)', ja: '送金総予算 (TWD)' }))
+        : (isReceiveExact
+            ? tObj({ 'zh-TW': '在台實收金額 (TWD)', en: 'Net Received in Taiwan (TWD)', ja: `台湾での実質受取額 (TWD)` })
+            : tObj({ 'zh-TW': `海外匯出金額 (${cur})`, en: `Overseas Send Amount (${cur})`, ja: `海外送金額 (${cur})` }));
+
+      document.getElementById('calcAmountUnit').textContent = isOutbound
+        ? (isReceiveExact ? cur : 'TWD')
+        : (isReceiveExact ? 'TWD' : cur);
+
+      const chipValues = ((isOutbound && !isReceiveExact) || (!isOutbound && isReceiveExact)) ? [55000, 150000, 350000] : fx.quickAmounts;
+      const unitForChips = document.getElementById('calcAmountUnit').textContent;
+      document.getElementById('quickAmountChips').innerHTML = chipValues.map(val => `
+        <button type="button" data-qamt="${val}" class="quick-amt-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F6F4F0] hover:bg-[#ECE7E0] text-[#1D314F] transition">
+          ${fmtNum(val)} ${unitForChips}
+        </button>
+      `).join('');
+
+      const riskTips = !isOutbound
+        ? [
+            tObj({
+              'zh-TW': '勿透過私人或社群換匯，避免在台銀行帳戶遭列警示凍結。',
+              en: 'Avoid informal social-media currency swaps to prevent Taiwan bank account freezes.',
+              ja: 'SNS等の個人間両替は台湾の銀行口座凍結リスクがあるため避けてください。'
+            }),
+            tObj({
+              'zh-TW': '單筆結匯新台幣達 50 萬元以上須依央行規定申報。',
+              en: 'Single FX settlements ≥ NT$500,000 require Central Bank declaration.',
+              ja: '1回の両替額が NT$50万以上の場合は中央銀行への申告が必要です。'
+            })
+          ]
+        : state.purpose === 'tuition'
+          ? [
+              tObj({
+                'zh-TW': '多倫多大學、UC Berkeley 等校不受理學生直接電匯，匯前請先用「學費助手」確認。',
+                en: 'U of T and UC Berkeley reject direct bank wires. Verify accepted methods in Tuition Assistant first.',
+                ja: 'トロント大学や UC バークレー校は直接電信送金不可。事前に学費アシスタントで確認してください。'
+              }),
+              tObj({
+                'zh-TW': '傳統電匯選 SHA 會被中轉行內扣 15-25 美金，可能造成學費欠額。',
+                en: 'Standard SHA wires deduct USD 15–25 in intermediary fees, risking tuition shortfalls.',
+                ja: '従来の SHA 送金では中継銀行に USD 15〜25 控除され学費不足になる恐れがあります。'
+              })
+            ]
+          : [
+              tObj({
+                'zh-TW': 'Wise 不支援台幣直存，從台灣入金仍須先付一次銀行電匯費。',
+                en: 'Wise does not accept direct TWD deposits; funding from Taiwan requires a bank wire first.',
+                ja: 'Wise は台湾ドル (TWD) 直接入金非対応のため、台湾からは銀行送金が必要です。'
+              }),
+              tObj({
+                'zh-TW': 'Revolut 須持有留學國合法居留證明方可開戶。',
+                en: 'Revolut requires legal residency in a supported country to open an account.',
+                ja: 'Revolut の口座開設には留学先の合法的な在留資格が必要です。'
+              })
+            ];
+
+      document.getElementById('dynamicRiskTipsList').innerHTML = riskTips.map(tItem => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#D49A6A] mt-1.5 shrink-0"></span>
+          <span>${escapeHtml(tItem)}</span>
+        </li>
+      `).join('');
+
+      const allOptions = computeRemittanceOptions();
+      // Always show ONLY eligible options (removed "顯示資格受限管道")
+      const eligibleOptions = allOptions.filter(o => o.eligible);
+
+      const bannerEl = document.getElementById('topRecommendationBanner');
+      if (eligibleOptions.length > 0) {
+        const best = eligibleOptions[0];
+        const worstCost = Math.max(...eligibleOptions.map(o => o.totalExtraCostTwd));
+        const savedTwd = Math.max(0, worstCost - best.totalExtraCostTwd);
+        const dec = cur === 'JPY' ? 0 : 2;
+        const mainReadout = isOutbound
+          ? (isReceiveExact
+              ? tObj({ 'zh-TW': `應付總額 NT$ ${fmtNum(best.sendTwdTotal)}`, en: `Total Payable NT$ ${fmtNum(best.sendTwdTotal)}`, ja: `支払総額 NT$ ${fmtNum(best.sendTwdTotal)}` })
+              : tObj({ 'zh-TW': `預估實收 ${cur} ${fmtNum(best.netForeignReceived, dec)}`, en: `Est. Received ${cur} ${fmtNum(best.netForeignReceived, dec)}`, ja: `受取見込 ${cur} ${fmtNum(best.netForeignReceived, dec)}` }))
+          : (isReceiveExact
+              ? tObj({ 'zh-TW': `需匯出 ${cur} ${fmtNum(best.foreignSendTotal, dec)}`, en: `Send ${cur} ${fmtNum(best.foreignSendTotal, dec)}`, ja: `送金額 ${cur} ${fmtNum(best.foreignSendTotal, dec)}` })
+              : tObj({ 'zh-TW': `預估實收 NT$ ${fmtNum(best.netTwdReceived)}`, en: `Est. Received NT$ ${fmtNum(best.netTwdReceived)}`, ja: `受取見込 NT$ ${fmtNum(best.netTwdReceived)}` }));
+
+        const extraLabel = tObj({ 'zh-TW': '總額外成本', en: 'Total Extra Cost', ja: '総追加コスト' });
+        const saveLabel = tObj({ 'zh-TW': '最高可省', en: 'Save up to', ja: '最大節約' });
+
+        // Removed "查詢學校資料" and "加入追蹤紀錄" buttons per user request
+        bannerEl.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-[#F5D0B0]">${escapeHtml(t('m1BestBadge'))}・${escapeHtml(tObj(best.daysLabel))}</div>
+            <div class="text-base sm:text-lg font-extrabold">${escapeHtml(tObj(best.name))}</div>
+            <div class="text-xs text-slate-200">
+              ${mainReadout}（${extraLabel} NT$ ${fmtNum(best.totalExtraCostTwd)}）
+              ${savedTwd > 50 ? `・${saveLabel} NT$ ${fmtNum(savedTwd)}` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        bannerEl.innerHTML = `<div class="text-xs sm:text-sm">${escapeHtml(t('m1NoOptions'))}</div>`;
+      }
+
+      document.getElementById('channelCardsContainer').innerHTML = eligibleOptions.map(opt => {
+        const isBest = eligibleOptions[0] && eligibleOptions[0].id === opt.id;
+        const isRiskOpen = !!state.expandedRiskIds[opt.id];
+        const rateVal = isOutbound ? opt.effectiveRate : opt.effectiveBuyRate;
+        const decimalsForCur = cur === 'JPY' ? 0 : 2;
+        const primaryValue = isOutbound
+          ? (isReceiveExact ? `NT$ ${fmtNum(opt.sendTwdTotal)}` : `${cur} ${fmtNum(opt.netForeignReceived, decimalsForCur)}`)
+          : (isReceiveExact ? `${cur} ${fmtNum(opt.foreignSendTotal, decimalsForCur)}` : `NT$ ${fmtNum(opt.netTwdReceived)}`);
+        const secondaryText = isOutbound
+          ? (isReceiveExact
+              ? `${tObj({ 'zh-TW': '實收', en: 'Net', ja: '実質受取' })} ${cur} ${fmtNum(opt.netForeignReceived, decimalsForCur)}${opt.shortPayWarning ? t('m1ShortPayTag') : ''}`
+              : `${tObj({ 'zh-TW': '總支出', en: 'Total', ja: '総支出' })} NT$ ${fmtNum(opt.sendTwdTotal)}`)
+          : (isReceiveExact
+              ? `${tObj({ 'zh-TW': '實收', en: 'Net', ja: '実質受取' })} NT$ ${fmtNum(opt.netTwdReceived)}`
+              : `${tObj({ 'zh-TW': '匯出', en: 'Send', ja: '送金額' })} ${cur} ${fmtNum(opt.foreignSendTotal, decimalsForCur)}`);
+
+        const riskDot = opt.riskLevel === 'LOW'
+          ? `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px] font-semibold">${escapeHtml(t('m1RiskLow'))}</span>`
+          : opt.riskLevel === 'MEDIUM'
+            ? `<span class="text-amber-800 bg-amber-50 px-2 py-0.5 rounded text-[11px] font-semibold">${escapeHtml(t('m1RiskMed'))}</span>`
+            : `<span class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[11px] font-semibold">${escapeHtml(t('m1RiskHigh'))}</span>`;
+
+        // Removed "學費助手" and "加入追蹤" buttons from channel cards per user request
+        return `
+          <div class="card-surface rounded-2xl p-4 sm:p-5 transition ${isBest ? 'border-[#D49A6A] ring-1 ring-[#D49A6A]/40' : ''}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm sm:text-base font-extrabold text-[#1D314F]">${escapeHtml(tObj(opt.name))}</span>
+                  ${isBest ? `<span class="px-2 py-0.5 rounded bg-[#1D314F] text-[#F5D0B0] text-[11px] font-bold">${escapeHtml(t('m1RecommendedTag'))}</span>` : ''}
+                  ${riskDot}
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  ${escapeHtml(t('m1RateLabel'))} <strong class="text-[#1D314F]">${rateVal.toFixed(cur === 'JPY' ? 4 : 3)}</strong>
+                  ・${escapeHtml(t('m1FeeLabel'))} <strong class="text-[#1D314F]">NT$ ${fmtNum(opt.explicitFeeTwd)}</strong>
+                  ・${escapeHtml(t('m1SpreadLabel'))} <strong class="text-[#1D314F]">NT$ ${fmtNum(opt.spreadCostTwd + opt.intermediaryLossTwd)}</strong>
+                  ・${escapeHtml(tObj(opt.daysLabel))}
+                </div>
+              </div>
+              <div class="sm:text-right shrink-0">
+                <div class="text-lg font-extrabold ${opt.shortPayWarning ? 'text-rose-700' : 'text-[#1D314F]'}">${primaryValue}</div>
+                <div class="text-xs ${opt.shortPayWarning ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${secondaryText}</div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" data-risk-toggle="${opt.id}" class="risk-toggle-btn text-xs font-semibold text-slate-500 hover:text-[#1D314F]">
+                ${isRiskOpen ? escapeHtml(t('m1RiskHide')) : escapeHtml(t('m1RiskShow'))}
+              </button>
+            </div>
+
+            ${isRiskOpen ? `<div class="mt-2.5 p-3 rounded-xl bg-amber-50/70 text-xs text-slate-700 leading-relaxed">${escapeHtml(tObj(opt.riskNotes))}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      renderCostChart(eligibleOptions.length ? eligibleOptions : allOptions.slice(0, 4));
+    }
+
+    function renderCostChart(chartOptions) {
+      const canvas = document.getElementById('costBreakdownChart');
+      if (!canvas || !window.Chart) return;
+      if (costChartInstance) costChartInstance.destroy();
+      costChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: chartOptions.map(o => tObj(o.name).split('（')[0].split(' (')[0]),
+          datasets: [
+            { label: t('m1ChartLabelFee'), data: chartOptions.map(o => o.explicitFeeTwd), backgroundColor: '#1D314F', borderRadius: 5 },
+            { label: t('m1ChartLabelSpread'), data: chartOptions.map(o => o.spreadCostTwd + o.intermediaryLossTwd), backgroundColor: '#D49A6A', borderRadius: 5 }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 11 } }, grid: { color: '#F1ECE6' } },
+            y: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODULE 2: TUITION ASSISTANT
+    // =========================================================================
+    function renderModule2() {
+      const schoolOptionsHtml = UNIVERSITIES.map(u => `
+        <option value="${u.id}">${escapeHtml(tObj(u.name))} (${escapeHtml(tObj(u.countryName))}・${u.currency})</option>
+      `).join('');
+      const portalSelect = document.getElementById('portalLookupSchoolSelect');
+      const timelineSelect = document.getElementById('timelineLookupSchoolSelect');
+      portalSelect.innerHTML = schoolOptionsHtml;
+      timelineSelect.innerHTML = schoolOptionsHtml;
+      portalSelect.value = state.portalLookupSchoolId;
+      timelineSelect.value = state.timelineLookupSchoolId;
+
+      // Country Filter Buttons active state
+      document.querySelectorAll('.school-filter-btn').forEach(b => {
+        b.className = b.dataset.country === state.schoolCountryFilter
+          ? 'school-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1D314F] text-white'
+          : 'school-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F6F4F0] text-slate-600';
+      });
+
+      const q = state.schoolSearchQuery.trim().toLowerCase();
+      const filtered = UNIVERSITIES.filter(u =>
+        (state.schoolCountryFilter === 'ALL' || u.country === state.schoolCountryFilter) &&
+        (!q || tObj(u.name).toLowerCase().includes(q) || u.name['zh-TW'].toLowerCase().includes(q) || u.name.en.toLowerCase().includes(q) || u.name.ja.toLowerCase().includes(q) || u.nameSub.toLowerCase().includes(q) || tObj(u.countryName).toLowerCase().includes(q))
+      );
+
+      if (state.selectedSchoolId && !filtered.some(u => u.id === state.selectedSchoolId)) {
+        state.selectedSchoolId = null;
+      }
+
+      document.getElementById('schoolSelectorList').innerHTML = filtered.length
+        ? filtered.map(u => {
+            const active = u.id === state.selectedSchoolId;
+            return `
+              <button type="button" data-school-id="${u.id}" class="school-card-btn text-left px-3.5 py-2.5 rounded-xl border transition ${
+                active ? 'bg-[#1D314F] text-white border-[#1D314F]' : 'bg-white hover:bg-[#F6F4F0] text-[#1D314F] border-[#E5DFD7]'
+              }">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold truncate">${escapeHtml(tObj(u.name))}</span>
+                  <span class="text-[10px] font-bold ${active ? 'text-[#F5D0B0]' : 'text-slate-400'}">${escapeHtml(tObj(u.countryName))}・${u.currency}</span>
+                </div>
+                <div class="text-[11px] opacity-75 truncate mt-0.5">${escapeHtml(u.nameSub)}</div>
+              </button>
+            `;
+          }).join('')
+        : `<div class="col-span-2 text-xs text-slate-400 py-4 text-center">${escapeHtml(t('m2NoSchools'))}</div>`;
+
+      const containerEl = document.getElementById('selectedSchoolContainer');
+      const school = UNIVERSITIES.find(u => u.id === state.selectedSchoolId);
+
+      if (!school) {
+        containerEl.innerHTML = `
+          <div class="rounded-xl bg-[#F6F4F0]/80 border border-dashed border-[#D5CBC0] py-8 px-4 text-center text-xs text-slate-500">
+            ${escapeHtml(t('m2PromptSelectSchool'))}
+          </div>
+        `;
+      } else {
+        const steps = school.sopSteps[state.lang] || school.sopSteps['zh-TW'];
+        containerEl.innerHTML = `
+          <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="rounded-xl bg-[#F6F4F0] p-4 space-y-3 border border-[#E5DFD7]">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base text-[#1D314F]">
+                    ${escapeHtml(tObj(school.name))}
+                    <span class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded bg-[#1D314F] text-white">${escapeHtml(t('m2CurrencyBadge'))}: ${school.currency}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(school.nameSub)}</div>
+                </div>
+                <button type="button" id="copySchoolInfoBtn" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#1D314F] border border-[#E5DFD7] font-semibold text-xs shrink-0">
+                  ${escapeHtml(t('m2CopyBtn'))}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="bg-white p-3 rounded-lg border border-[#ECE7E0]">
+                  <div class="text-slate-400 text-[11px]">${escapeHtml(t('m2PayeeLabel'))}</div>
+                  <div class="font-bold text-[#1D314F] mt-0.5 leading-relaxed">${escapeHtml(tObj(school.payeeTitle))}</div>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-[#ECE7E0]">
+                  <div class="text-slate-400 text-[11px]">${escapeHtml(t('m2PortalEntryLabel'))}</div>
+                  <div class="font-bold text-[#1D314F] mt-0.5 leading-relaxed">${escapeHtml(school.portalName)}</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-lg bg-amber-50 border border-amber-200/80 text-xs text-amber-950 leading-relaxed">
+                <strong>${escapeHtml(t('m2WarningPrefix'))}</strong>${escapeHtml(tObj(school.warningNote))}
+              </div>
+
+              <div class="pt-1 flex flex-wrap items-center gap-3 text-xs">
+                <span class="text-slate-500 font-medium">${escapeHtml(t('m2OfficialLinksLabel'))}</span>
+                <a href="${escapeHtml(school.officialGuideUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-[#1D314F] hover:text-[#9A6538] underline underline-offset-2">
+                  <span>${escapeHtml(tObj(school.officialGuideTitle))}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                ${school.officialGuideUrl2 ? `
+                  <a href="${escapeHtml(school.officialGuideUrl2)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-[#1D314F] hover:text-[#9A6538] underline underline-offset-2">
+                    <span>${escapeHtml(tObj(school.officialGuideTitle2))}</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-sm font-extrabold text-[#1D314F]">${escapeHtml(t('m2SopTitle'))}</div>
+              ${steps.map((stepText, idx) => {
+                const key = `${school.id}-${idx}`;
+                const checked = !!state.checkedSopSteps[key];
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+                    checked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white hover:bg-[#F6F4F0]/60 border-[#E5DFD7]'
+                  }">
+                    <input type="checkbox" data-sop-key="${key}" ${checked ? 'checked' : ''} class="sop-step-check mt-0.5 rounded text-[#1D314F]" />
+                    <span class="text-xs leading-relaxed ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">
+                      <strong class="text-[#1D314F]">${idx + 1}.</strong> ${escapeHtml(stepText)}
+                    </span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const portalSchool = UNIVERSITIES.find(u => u.id === state.portalLookupSchoolId) || UNIVERSITIES[0];
+      document.getElementById('portalLookupResultBox').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-[#1D314F]">${escapeHtml(tObj(portalSchool.name))}</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-[#E5DFD7] font-bold text-[#1D314F]">${escapeHtml(t('m2BillCurrency'))}: ${portalSchool.currency}</span>
+        </div>
+        <p class="text-slate-600 leading-relaxed">${escapeHtml(tObj(portalSchool.loginHint))}</p>
+        <div class="pt-1">
+          <a href="${escapeHtml(portalSchool.portalLoginUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-[#9A6538] hover:underline">
+            <span>${escapeHtml(t('m2OpenNewTab'))}: ${escapeHtml(portalSchool.portalName)}</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      `;
+
+      const tlBox = document.getElementById('timelineLookupResultBox');
+      const queriedSchool = UNIVERSITIES.find(u => u.id === state.timelineQueriedSchoolId);
+      if (!queriedSchool) {
+        tlBox.classList.add('hidden');
+      } else {
+        tlBox.classList.remove('hidden');
+        tlBox.innerHTML = `
+          <div class="font-extrabold text-sm text-[#1D314F] border-b border-[#E5DFD7] pb-2">
+            ${escapeHtml(tObj(queriedSchool.name))}${escapeHtml(t('m2TimelineHeaderSuffix'))}
+          </div>
+          <div class="space-y-2.5">
+            <div class="bg-white p-2.5 rounded-lg border border-[#ECE7E0]">
+              <div class="text-[11px] text-slate-400 font-semibold">${escapeHtml(t('m2Step1Label'))}</div>
+              <div class="font-bold text-[#1D314F] mt-0.5">${escapeHtml(tObj(queriedSchool.remittanceDays))}</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-[#ECE7E0]">
+              <div class="text-[11px] text-slate-400 font-semibold">${escapeHtml(t('m2Step2Label'))}</div>
+              <div class="font-bold text-[#1D314F] mt-0.5">${escapeHtml(tObj(queriedSchool.reconcileDays))}</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-[#D49A6A]/60">
+              <div class="text-[11px] text-[#9A6538] font-bold">${escapeHtml(t('m2Step3Label'))}</div>
+              <div class="font-bold text-[#1D314F] mt-0.5 leading-relaxed">${escapeHtml(tObj(queriedSchool.deadlineInfo))}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // MODULE 3: MERGED CASH FLOW TRACKING
+    // =========================================================================
+    function renderAuthGateHtml(featureTitle) {
+      return `
+        <div class="card-surface rounded-2xl p-8 sm:p-10 text-center max-w-lg mx-auto space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1D314F]/10 text-[#1D314F] flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#1D314F]">${escapeHtml(t('gateTitlePrefix'))}${escapeHtml(featureTitle)}${escapeHtml(t('gateTitleSuffix'))}</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(t('gateDesc'))}</p>
+          </div>
+          <button type="button" class="trigger-login-btn px-5 py-2.5 rounded-xl bg-[#1D314F] hover:bg-[#284268] text-white font-bold text-xs sm:text-sm transition">
+            ${escapeHtml(t('gateBtn'))}
+          </button>
+        </div>
+      `;
+    }
+
+    function getTxStatusLabel(statusKey) {
+      if (statusKey === 'COMPLETED') return t('m3FilterCompleted');
+      if (statusKey === 'DELAYED') return t('m3FilterDelayed');
+      return t('m3FilterProcessing');
+    }
+
+    function getTxTypeLabel(typeKey) {
+      if (typeKey === 'IN') return tObj({ 'zh-TW': '收款', en: 'Inbound', ja: '受取' });
+      return tObj({ 'zh-TW': '匯款', en: 'Outbound', ja: '送金' });
+    }
+
+    function renderModule3() {
+      const gateEl = document.getElementById('trackingAuthGate');
+      const mainEl = document.getElementById('trackingMainContent');
+      if (!state.isLoggedIn) {
+        gateEl.innerHTML = renderAuthGateHtml(t('navTracking'));
+        gateEl.classList.remove('hidden');
+        mainEl.classList.add('hidden');
+        return;
+      }
+      gateEl.classList.add('hidden');
+      mainEl.classList.remove('hidden');
+
+      const rows = state.transactions.filter(tx =>
+        state.historyStatusFilter === 'ALL' || tx.statusKey === state.historyStatusFilter
+      );
+
+      const container = document.getElementById('unifiedTxAccordionList');
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">${escapeHtml(t('m3EmptyTx'))}</div>`;
+        return;
+      }
+
+      const stages = t('m3Stages');
+
+      container.innerHTML = rows.map(tx => {
+        const isOpen = state.expandedTxId === tx.id;
+        const statusCls = tx.statusKey === 'COMPLETED'
+          ? 'bg-emerald-100 text-emerald-800'
+          : tx.statusKey === 'DELAYED'
+            ? 'bg-amber-100 text-amber-900'
+            : 'bg-blue-100 text-blue-800';
+        const typeCls = tx.typeKey === 'IN'
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-[#F6F4F0] text-[#1D314F] border border-[#E5DFD7]';
+
+        const txNotifs = state.notifications.filter(n => n.txId === tx.id);
+
+        return `
+          <div class="rounded-2xl border transition overflow-hidden ${isOpen ? 'border-[#1D314F] bg-white shadow-sm' : 'border-[#E5DFD7] bg-white hover:bg-[#F6F4F0]/40'}">
+            <button type="button" data-toggle-tx="${tx.id}" class="tx-accordion-header w-full text-left p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <span class="px-2 py-1 rounded-lg text-xs font-extrabold shrink-0 ${typeCls}">${escapeHtml(getTxTypeLabel(tx.typeKey))}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-sm text-[#1D314F]">${escapeHtml(tx.recipient)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusCls}">${escapeHtml(getTxStatusLabel(tx.statusKey))}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ${escapeHtml(tObj(tx.purpose))}・${escapeHtml(t('m3TxNo'))} <span class="font-mono">${escapeHtml(tx.id)}</span>・${escapeHtml(tx.date.split(' ')[0])}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 ml-auto">
+                <div class="text-right">
+                  <div class="text-sm sm:text-base font-extrabold text-[#1D314F]">${tx.currency} ${fmtNum(tx.targetAmount)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(t('m3EquivTwd'))} ${fmtNum(tx.totalTwdPaid)}</div>
+                </div>
+                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </div>
+            </button>
+
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-3 border-t border-slate-100 bg-[#F6F4F0]/50 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="space-x-3">
+                    <span class="text-slate-500">${escapeHtml(t('m3ChannelLabel'))}<strong class="text-[#1D314F]">${escapeHtml(tObj(tx.channel))}</strong></span>
+                    <span class="text-slate-500">${escapeHtml(t('m3EtaLabel'))}<strong class="text-[#9A6538]">${escapeHtml(tObj(tx.etaDate))}</strong></span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${tx.stage < 3 ? `
+                      <button type="button" data-advance-tx="${tx.id}" class="advance-tx-btn px-2 py-0.5 rounded text-[11px] text-slate-400 hover:text-[#1D314F] hover:bg-slate-100 border border-dashed border-slate-300 transition">
+                        ${escapeHtml(t('m3SimAdvanceBtn'))}
+                      </button>
+                    ` : ''}
+                    <button type="button" data-receipt-tx="${tx.id}" class="open-receipt-btn px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-[#1D314F] border border-[#E5DFD7] font-bold text-xs transition">
+                      ${escapeHtml(t('m3ViewReceiptBtn'))}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${stages.map((sName, idx) => {
+                    const reached = idx <= tx.stage;
+                    const isCurrent = idx === tx.stage && tx.stage < 3;
+                    const tItem = tx.timeline[idx] || { label: sName, time: '' };
+                    return `
+                      <div class="p-3 rounded-xl border ${
+                        reached ? (isCurrent ? 'bg-[#1D314F] text-white border-[#1D314F]' : 'bg-white border-emerald-300 text-[#1D314F]') : 'bg-white/60 border-slate-200 text-slate-400'
+                      }">
+                        <div class="text-[11px] font-bold opacity-80">${idx + 1}. ${escapeHtml(sName)}</div>
+                        <div class="text-xs font-bold mt-1 leading-snug">${escapeHtml(tObj(tItem.label))}</div>
+                        <div class="text-[11px] opacity-75 mt-0.5">${escapeHtml(tObj(tItem.time))}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${tx.delayNote ? `
+                  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                    <strong>${escapeHtml(t('m3DelayPrefix'))}</strong>${escapeHtml(tObj(tx.delayNote))}
+                  </div>
+                ` : ''}
+
+                <div class="space-y-2 pt-1">
+                  <div class="text-xs font-bold text-[#1D314F]">${escapeHtml(t('m3RelatedNotifs'))}</div>
+                  ${txNotifs.length === 0 ? `
+                    <div class="text-xs text-slate-400 bg-white p-3 rounded-xl border border-slate-200">${escapeHtml(t('m3NoTxNotifs'))}</div>
+                  ` : txNotifs.map(n => `
+                    <div data-notif-id="${n.id}" class="tx-scoped-notif cursor-pointer p-3 rounded-xl border text-xs flex items-start justify-between gap-3 transition ${
+                      n.category === 'DELAY' ? 'bg-amber-50/90 border-amber-200' : 'bg-white border-[#E5DFD7]'
+                    }">
+                      <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                          ${n.unread ? '<span class="w-2 h-2 rounded-full bg-[#D49A6A]"></span>' : ''}
+                          <span class="font-bold text-[#1D314F]">${escapeHtml(tObj(n.title))}</span>
+                        </div>
+                        <div class="text-slate-600 leading-relaxed">${escapeHtml(tObj(n.body))}</div>
+                      </div>
+                      <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(n.time)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openReceiptModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      currentReceiptCopyText = `${t('brandName')} - ${t('receiptModalTitle')}\n${t('receiptFieldId')}: ${tx.id}\n${t('receiptFieldType')}: ${getTxTypeLabel(tx.typeKey)} | ${tObj(tx.purpose)}\n${t('receiptFieldRecipient')}: ${tx.recipient}\n${t('receiptFieldChannel')}: ${tObj(tx.channel)}\n${t('receiptFieldAmount')}: ${tx.currency} ${fmtNum(tx.targetAmount)}\n${t('receiptFieldTwd')}: NT$ ${fmtNum(tx.totalTwdPaid)}`;
+      document.getElementById('receiptModalBody').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">${escapeHtml(t('receiptFieldId'))}</span><span class="font-mono font-bold">${escapeHtml(tx.id)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">${escapeHtml(t('receiptFieldType'))}</span><span class="font-bold">${escapeHtml(getTxTypeLabel(tx.typeKey))}｜${escapeHtml(tObj(tx.purpose))}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">${escapeHtml(t('receiptFieldRecipient'))}</span><span class="font-bold text-right">${escapeHtml(tx.recipient)}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">${escapeHtml(t('receiptFieldChannel'))}</span><span>${escapeHtml(tObj(tx.channel))}</span></div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">${escapeHtml(t('receiptFieldAmount'))}</span><span class="font-extrabold text-sm text-[#1D314F]">${tx.currency} ${fmtNum(tx.targetAmount)}</span></div>
+        <div class="flex justify-between py-1.5"><span class="text-slate-500">${escapeHtml(t('receiptFieldTwd'))}</span><span class="font-bold">NT$ ${fmtNum(tx.totalTwdPaid)}</span></div>
+      `;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODULE 4: MULTI-BANK BALANCES + CHECKABLE IDLE MONEY + FX ALERTS
+    // =========================================================================
+    function renderModule4() {
+      const gateEl = document.getElementById('budgetAuthGate');
+      const mainEl = document.getElementById('budgetMainContent');
+      if (!state.isLoggedIn) {
+        gateEl.innerHTML = renderAuthGateHtml(t('navBudget'));
+        gateEl.classList.remove('hidden');
+        mainEl.classList.add('hidden');
+        return;
+      }
+      gateEl.classList.add('hidden');
+      mainEl.classList.remove('hidden');
+
+      let totalAssetsTwd = 0;
+      document.getElementById('boundBanksGrid').innerHTML = state.boundBanks.map(bank => {
+        let bankEquivTwd = 0;
+        const balRows = bank.balances.map(b => {
+          const eq = toTwdEquiv(b.amount, b.currency);
+          bankEquivTwd += eq;
+          const fx = FX_RATES[b.currency] || FX_RATES.TWD;
+          return `
+            <div class="flex items-center justify-between text-xs py-1">
+              <span class="text-slate-500">${b.currency} ${escapeHtml(tObj(fx.name))}${escapeHtml(t('m4DepositSuffix'))}</span>
+              <span class="font-extrabold text-[#1D314F]">${fx.symbol} ${fmtNum(b.amount)}</span>
+            </div>
+          `;
+        }).join('');
+        totalAssetsTwd += bankEquivTwd;
+
+        return `
+          <div class="rounded-2xl border border-[#E5DFD7] bg-[#F6F4F0]/50 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm text-[#1D314F]">${escapeHtml(tObj(bank.bankName))}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(tObj(bank.accountLabel))}</div>
+                </div>
+                ${state.boundBanks.length > 1 ? `
+                  <button type="button" data-unbind-bank="${bank.id}" class="unbind-bank-btn text-[11px] text-slate-400 hover:text-rose-600 shrink-0">${escapeHtml(t('m4UnbindBtn'))}</button>
+                ` : ''}
+              </div>
+              <div class="mt-3 pt-2 border-t border-slate-200/70 divide-y divide-slate-200/50">
+                ${balRows}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">${escapeHtml(tObj(bank.syncTime))}</span>
+              <span class="font-bold text-[#9A6538]">${escapeHtml(t('m4EquivApprox'))} ${fmtNum(Math.round(bankEquivTwd))}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      let checkedReserveTwd = 0;
+      let checkedCount = 0;
+      state.reserveItems.forEach(item => {
+        if (item.checked) {
+          checkedCount += 1;
+          checkedReserveTwd += toTwdEquiv(item.amount, item.currency);
+        }
+      });
+
+      const idleTwd = Math.round(totalAssetsTwd - checkedReserveTwd);
+      const idleUsdEquiv = Math.round(idleTwd / FX_RATES.USD.spotSell);
+      const isShortfall = idleTwd < 0;
+
+      document.getElementById('idleMoneySummaryCard').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pb-3 border-b border-white/15">
+          <div>
+            <div class="text-slate-300">${escapeHtml(t('m4SumAssets'))}</div>
+            <div class="text-base font-extrabold text-white mt-0.5">NT$ ${fmtNum(Math.round(totalAssetsTwd))}</div>
+          </div>
+          <div>
+            <div class="text-slate-300">${escapeHtml(t('m4SumReservePrefix'))} (${checkedCount} ${escapeHtml(t('m4SumItemsUnit'))})</div>
+            <div class="text-base font-extrabold text-[#F5D0B0] mt-0.5">− NT$ ${fmtNum(Math.round(checkedReserveTwd))}</div>
+          </div>
+          <div>
+            <div class="text-slate-300">${isShortfall ? escapeHtml(t('m4SumShortfall')) : escapeHtml(t('m4SumIdle'))}</div>
+            <div class="text-lg sm:text-xl font-extrabold ${isShortfall ? 'text-rose-300' : 'text-emerald-300'} mt-0.5">
+              ${isShortfall ? escapeHtml(t('m4ShortfallTag')) : ''}NT$ ${fmtNum(Math.abs(idleTwd))}
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <span>${isShortfall ? escapeHtml(t('m4ShortfallHint')) : escapeHtml(t('m4IdleHint'))}</span>
+          <span class="font-bold text-white">${escapeHtml(t('m4IdleUsdApprox'))} ${fmtNum(Math.abs(idleUsdEquiv))}</span>
+        </div>
+      `;
+
+      document.getElementById('reserveChecklistContainer').innerHTML = state.reserveItems.map(item => {
+        const twdVal = Math.round(toTwdEquiv(item.amount, item.currency));
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-3 transition ${
+            item.checked ? 'bg-[#F6F4F0] border-[#1D314F]/40' : 'bg-white border-[#E5DFD7] opacity-75'
+          }">
+            <label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" data-res-id="${item.id}" ${item.checked ? 'checked' : ''} class="reserve-item-check w-4 h-4 rounded text-[#1D314F]" />
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-[#1D314F] truncate">${escapeHtml(tObj(item.title))}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(t('m4EquivApprox'))} ${fmtNum(twdVal)}</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-xs sm:text-sm font-extrabold text-[#1D314F]">${item.currency} ${fmtNum(item.amount)}</span>
+              <button type="button" data-del-res="${item.id}" class="del-res-btn text-slate-400 hover:text-rose-600 text-xs px-1" title="${escapeHtml(t('m4DeleteTitle'))}">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderRateAlertsSection();
+    }
+
+    function renderRateAlertsSection() {
+      const cur = state.alertPreviewCurrency || 'USD';
+      const fx = FX_RATES[cur] || FX_RATES.USD;
+      document.getElementById('currentSpotRateBadge').textContent = `${t('m4SpotSellPrefix')}${fx.spotSell.toFixed(cur === 'JPY' ? 4 : 3)}`;
+
+      const tCanvas = document.getElementById('rateTrendChart');
+      if (tCanvas && window.Chart) {
+        if (rateTrendInstance) rateTrendInstance.destroy();
+        rateTrendInstance = new Chart(tCanvas, {
+          type: 'line',
+          data: {
+            labels: fx.dates5d,
+            datasets: [{ data: fx.history5d, borderColor: '#1D314F', backgroundColor: 'rgba(212, 154, 106, 0.2)', fill: true, tension: 0.35, pointRadius: 3.5, pointBackgroundColor: '#D49A6A' }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+        });
+      }
+
+      document.getElementById('rateAlertsList').innerHTML = state.rateAlerts.map(ra => {
+        const rFx = FX_RATES[ra.currency] || FX_RATES.USD;
+        const decimals = ra.currency === 'JPY' ? 4 : 3;
+        const hitNow = ra.triggered || (ra.active && rFx.spotSell <= ra.targetRate);
+        return `
+          <div class="p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${hitNow ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-[#E5DFD7]'}">
+            <div>
+              <div class="font-bold text-[#1D314F]">
+                ${ra.currency} ≤ ${Number(ra.targetRate).toFixed(decimals)}
+                ${hitNow ? `<span class="ml-1 text-emerald-700">${escapeHtml(t('m4AlertHitTag'))}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(tObj(ra.note) || t('m4DefaultAlertNote'))}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input type="checkbox" data-toggle-ra="${ra.id}" ${ra.active ? 'checked' : ''} class="toggle-ra-check rounded text-[#1D314F]" />
+              <button type="button" data-del-ra="${ra.id}" class="del-ra-btn text-slate-400 hover:text-rose-600">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL EVENTS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'main-tab-btn nav-pill-active px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold transition whitespace-nowrap'
+          : 'main-tab-btn nav-pill-idle px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap';
+      });
+      document.querySelectorAll('.main-tab-btn-mobile').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'main-tab-btn-mobile nav-pill-active py-1.5 rounded-lg text-xs font-bold transition text-center'
+          : 'main-tab-btn-mobile nav-pill-idle py-1.5 rounded-lg text-xs font-semibold transition text-center';
+      });
+      renderAll();
+      saveState();
+    }
+
+    function syncFormInputsFromState() {
+      const isOut = state.direction === 'OUTBOUND';
+      document.getElementById('dirOutboundBtn').className = isOut ? 'py-2 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white' : 'py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]';
+      document.getElementById('dirInboundBtn').className = !isOut ? 'py-2 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white' : 'py-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]';
+
+      const isTuit = state.purpose === 'tuition';
+      document.getElementById('purposeTuitionBtn').className = isTuit ? 'py-2 rounded-xl text-xs font-bold border transition bg-[#D49A6A]/20 text-[#1D314F] border-[#D49A6A]' : 'py-2 rounded-xl text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      document.getElementById('purposeLivingBtn').className = !isTuit ? 'py-2 rounded-xl text-xs font-bold border transition bg-[#D49A6A]/20 text-[#1D314F] border-[#D49A6A]' : 'py-2 rounded-xl text-xs font-semibold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+
+      document.getElementById('qualTwBank').checked = state.qualTwBank;
+      document.getElementById('qualForeignBank').checked = state.qualForeignBank;
+      document.getElementById('qualResidency').checked = state.qualResidency;
+      document.getElementById('calcCurrencySelect').value = state.currency;
+      document.getElementById('calcAmountInput').value = state.calcAmount;
+
+      const isRecExact = state.calcMode === 'RECEIVE_EXACT';
+      document.getElementById('modeReceiveExactBtn').className = isRecExact ? 'py-1.5 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white' : 'py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]';
+      document.getElementById('modeSendFixedBtn').className = !isRecExact ? 'py-1.5 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white' : 'py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-[#1D314F]';
+
+      document.querySelectorAll('.priority-btn').forEach(btn => {
+        btn.className = btn.dataset.priority === state.priority
+          ? 'priority-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#1D314F] text-white'
+          : 'priority-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:bg-slate-50';
+      });
+
+      document.getElementById('historyStatusFilter').value = state.historyStatusFilter;
+      document.getElementById('alertCurrencySelect').value = state.alertPreviewCurrency;
+    }
+
+    function renderAll() {
+      applyStaticTranslations();
+      renderHeaderAndBell();
+      if (state.activeTab === 'recommend') renderModule1();
+      if (state.activeTab === 'tuition') renderModule2();
+      if (state.activeTab === 'tracking') renderModule3();
+      if (state.activeTab === 'budget') renderModule4();
+      refreshIcons();
+    }
+
+    function initEventListeners() {
+      // Language Switcher
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.lang !== btn.dataset.lang) {
+            state.lang = btn.dataset.lang;
+            renderAll();
+            saveState();
+          }
+        });
+      });
+
+      // Main Tabs
+      document.querySelectorAll('.main-tab-btn, .main-tab-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Bell Popover
+      const bellWrapper = document.getElementById('bellPopoverWrapper');
+      const bellPanel = document.getElementById('bellPopoverPanel');
+      document.getElementById('toggleBellPopoverBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        bellPanel.classList.toggle('hidden');
+        renderHeaderAndBell();
+      });
+      document.getElementById('bellCategoryTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.bell-cat-btn');
+        if (!btn) return;
+        e.stopPropagation();
+        state.bellCategory = btn.dataset.bcat;
+        renderHeaderAndBell();
+        saveState();
+      });
+      document.getElementById('bellNotifList').addEventListener('click', (e) => {
+        const loginTrig = e.target.closest('.trigger-login-btn');
+        if (loginTrig) {
+          bellPanel.classList.add('hidden');
+          document.getElementById('loginModal').classList.remove('hidden');
+          return;
+        }
+        const itemBtn = e.target.closest('.bell-notif-item');
+        if (!itemBtn) return;
+        e.stopPropagation();
+        const notif = state.notifications.find(n => n.id === itemBtn.dataset.notifId);
+        if (notif && notif.unread) {
+          notif.unread = false;
+          renderAll();
+          saveState();
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!bellWrapper.contains(e.target)) {
+          bellPanel.classList.add('hidden');
+        }
+      });
+
+      // Login / Logout Flow
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#openLoginModalBtn') || e.target.closest('.trigger-login-btn')) {
+          document.getElementById('loginModal').classList.remove('hidden');
+          return;
+        }
+        if (e.target.closest('#logoutBtn')) {
+          state.isLoggedIn = false;
+          bellPanel.classList.add('hidden');
+          renderAll();
+          saveState();
+          showToast(
+            tObj({ 'zh-TW': '已登出帳號', en: 'Logged Out', ja: 'ログアウトしました' }),
+            tObj({ 'zh-TW': '目前已切換為訪客模式，匯款試算與學費查詢仍可正常使用。', en: 'Switched to guest mode. Calculator and Tuition Assistant remain available.', ja: 'ゲストモードに切り替えました。試算と学費検索は引き続き利用できます。' }),
+            'navy'
+          );
+        }
+      });
+      document.getElementById('closeLoginModalBtn').addEventListener('click', () => document.getElementById('loginModal').classList.add('hidden'));
+      document.getElementById('loginModal').addEventListener('click', e => { if (e.target.id === 'loginModal') document.getElementById('loginModal').classList.add('hidden'); });
+      document.getElementById('confirmLoginSubmitBtn').addEventListener('click', () => {
+        const nameVal = document.getElementById('loginNameInput').value.trim() || '陳小新';
+        const emailVal = document.getElementById('loginEmailInput').value.trim() || 'xiaoxin.chen@berkeley.edu';
+        state.isLoggedIn = true;
+        state.userProfile = { name: nameVal, email: emailVal };
+        document.getElementById('loginModal').classList.add('hidden');
+        renderAll();
+        saveState();
+        showToast(
+          tObj({ 'zh-TW': '登入成功', en: 'Welcome Back', ja: 'ログイン成功' }),
+          tObj({ 'zh-TW': `歡迎回來，${nameVal}！已同步您的綁定銀行與金流紀錄。`, en: `Welcome back, ${nameVal}! Synced your linked banks and records.`, ja: `${nameVal}さん、おかえりなさい。連携口座と履歴を同期しました。` }),
+          'success'
+        );
+      });
+
+      // Receipt Modal
+      document.getElementById('closeReceiptModalBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
+      document.getElementById('receiptModal').addEventListener('click', e => { if (e.target.id === 'receiptModal') document.getElementById('receiptModal').classList.add('hidden'); });
+      document.getElementById('copyReceiptTextBtn').addEventListener('click', () => copyTextSafe(currentReceiptCopyText, t('receiptModalTitle')));
+
+      // Module 1 Controls
+      document.getElementById('dirOutboundBtn').addEventListener('click', () => { state.direction = 'OUTBOUND'; syncFormInputsFromState(); renderModule1(); saveState(); });
+      document.getElementById('dirInboundBtn').addEventListener('click', () => { state.direction = 'INBOUND'; syncFormInputsFromState(); renderModule1(); saveState(); });
+      document.getElementById('purposeTuitionBtn').addEventListener('click', () => { state.purpose = 'tuition'; state.priority = 'TUITION_SAFE'; syncFormInputsFromState(); renderModule1(); saveState(); });
+      document.getElementById('purposeLivingBtn').addEventListener('click', () => { state.purpose = 'living'; state.priority = 'COST'; syncFormInputsFromState(); renderModule1(); saveState(); });
+      ['qualTwBank', 'qualForeignBank', 'qualResidency'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; renderModule1(); saveState(); });
+      });
+      document.getElementById('calcCurrencySelect').addEventListener('change', e => {
+        state.currency = e.target.value;
+        const fx = FX_RATES[state.currency] || FX_RATES.USD;
+        if ((state.direction === 'OUTBOUND' && state.calcMode === 'RECEIVE_EXACT') || (state.direction === 'INBOUND' && state.calcMode === 'SEND_FIXED')) {
+          state.calcAmount = fx.quickAmounts[1];
+          document.getElementById('calcAmountInput').value = state.calcAmount;
+        }
+        renderModule1(); saveState();
+      });
+      document.getElementById('modeReceiveExactBtn').addEventListener('click', () => {
+        state.calcMode = 'RECEIVE_EXACT';
+        state.calcAmount = state.direction === 'OUTBOUND' ? (FX_RATES[state.currency] || FX_RATES.USD).quickAmounts[1] : 55000;
+        syncFormInputsFromState(); renderModule1(); saveState();
+      });
+      document.getElementById('modeSendFixedBtn').addEventListener('click', () => {
+        state.calcMode = 'SEND_FIXED';
+        state.calcAmount = state.direction === 'OUTBOUND' ? 300000 : (FX_RATES[state.currency] || FX_RATES.USD).quickAmounts[1];
+        syncFormInputsFromState(); renderModule1(); saveState();
+      });
+      document.getElementById('calcAmountInput').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        if (val > 0) { state.calcAmount = val; renderModule1(); saveState(); }
+      });
+      document.getElementById('quickAmountChips').addEventListener('click', e => {
+        const btn = e.target.closest('.quick-amt-chip');
+        if (!btn) return;
+        state.calcAmount = Number(btn.dataset.qamt);
+        document.getElementById('calcAmountInput').value = state.calcAmount;
+        renderModule1(); saveState();
+      });
+      document.querySelectorAll('.priority-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.priority = btn.dataset.priority; syncFormInputsFromState(); renderModule1(); saveState(); });
+      });
+      document.getElementById('tab-recommend').addEventListener('click', e => {
+        const riskBtn = e.target.closest('.risk-toggle-btn');
+        if (riskBtn) { state.expandedRiskIds[riskBtn.dataset.riskToggle] = !state.expandedRiskIds[riskBtn.dataset.riskToggle]; renderModule1(); }
+      });
+
+      // Module 2 Controls
+      document.getElementById('schoolCountryFilters').addEventListener('click', e => {
+        const btn = e.target.closest('.school-filter-btn');
+        if (!btn) return;
+        const nextCountry = btn.dataset.country;
+        if (state.schoolCountryFilter !== nextCountry) {
+          state.schoolCountryFilter = nextCountry;
+          state.selectedSchoolId = null;
+        }
+        renderModule2();
+        refreshIcons();
+        saveState();
+      });
+
+      document.getElementById('schoolSearchInput').addEventListener('input', e => {
+        state.schoolSearchQuery = e.target.value;
+        renderModule2();
+        refreshIcons();
+      });
+
+      document.getElementById('portalLookupSchoolSelect').addEventListener('change', e => {
+        state.portalLookupSchoolId = e.target.value;
+        renderModule2();
+        refreshIcons();
+        saveState();
+      });
+
+      document.getElementById('queryTuitionPortalBtn').addEventListener('click', () => {
+        const school = UNIVERSITIES.find(u => u.id === state.portalLookupSchoolId) || UNIVERSITIES[0];
+        const win = window.open(school.portalLoginUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          showToast(
+            tObj({ 'zh-TW': '請點擊下方官方連結開啟', en: 'Use Link Below', ja: '下のリンクから開いてください' }),
+            tObj({ 'zh-TW': `瀏覽器攔截了彈出分頁，您可直接點擊卡片內「${school.portalName}」連結前往查詢。`, en: `Popup blocked. Click "${school.portalName}" below to open.`, ja: `ポップアップがブロックされました。下の「${school.portalName}」をクリックしてください。` }),
+            'navy'
+          );
+        } else {
+          showToast(
+            tObj({ 'zh-TW': '已開啟官方學費系統', en: 'Portal Opened', ja: 'ポータルを開きました' }),
+            tObj({ 'zh-TW': `已於新分頁開啟 ${tObj(school.name)} 官方查詢系統。`, en: `Opened ${tObj(school.name)} official portal in a new tab.`, ja: `${tObj(school.name)} 公式ポータルを新しいタブで開きました。` }),
+            'success'
+          );
+        }
+      });
+
+      document.getElementById('timelineLookupSchoolSelect').addEventListener('change', e => {
+        state.timelineLookupSchoolId = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('queryTimelineBtn').addEventListener('click', () => {
+        state.timelineQueriedSchoolId = document.getElementById('timelineLookupSchoolSelect').value;
+        renderModule2();
+        refreshIcons();
+        saveState();
+      });
+
+      document.getElementById('tab-tuition').addEventListener('click', e => {
+        const sBtn = e.target.closest('.school-card-btn');
+        if (sBtn) {
+          state.selectedSchoolId = sBtn.dataset.schoolId;
+          state.portalLookupSchoolId = sBtn.dataset.schoolId;
+          state.timelineLookupSchoolId = sBtn.dataset.schoolId;
+          state.timelineQueriedSchoolId = sBtn.dataset.schoolId;
+          renderModule2();
+          refreshIcons();
+          saveState();
+          return;
+        }
+        if (e.target.closest('#copySchoolInfoBtn')) {
+          const s = UNIVERSITIES.find(u => u.id === state.selectedSchoolId);
+          if (s) copyTextSafe(`${tObj(s.name)} (${s.nameSub})\n${t('m2PayeeLabel')}: ${tObj(s.payeeTitle)}\n${t('m2PortalEntryLabel')}: ${s.portalName}\nURL: ${s.officialGuideUrl}`, t('m2LookupTitle'));
+          return;
+        }
+        const sopChk = e.target.closest('.sop-step-check');
+        if (sopChk) {
+          state.checkedSopSteps[sopChk.dataset.sopKey] = sopChk.checked;
+          renderModule2();
+          refreshIcons();
+          saveState();
+        }
+      });
+
+      // Module 3 Controls
+      document.getElementById('historyStatusFilter').addEventListener('change', e => {
+        state.historyStatusFilter = e.target.value;
+        renderModule3();
+        refreshIcons();
+      });
+      document.getElementById('syncTrackingApiBtn').addEventListener('click', () => {
+        showToast(
+          tObj({ 'zh-TW': '已完成 API 唯讀同步', en: 'API Sync Completed', ja: 'API 読み取り同期完了' }),
+          tObj({ 'zh-TW': '已向 Flywire 與銀行 SWIFT gpi 介面同步最新匯款／收款狀態。', en: 'Synced latest statuses from Flywire and bank SWIFT gpi feeds.', ja: 'Flywire および銀行 SWIFT gpi から最新ステータスを同期しました。' }),
+          'success'
+        );
+      });
+
+      document.getElementById('tab-tracking').addEventListener('click', e => {
+        const headerBtn = e.target.closest('.tx-accordion-header');
+        if (headerBtn) {
+          const id = headerBtn.dataset.toggleTx;
+          state.expandedTxId = state.expandedTxId === id ? null : id;
+          renderModule3();
+          refreshIcons();
+          saveState();
+          return;
+        }
+        const advBtn = e.target.closest('.advance-tx-btn');
+        if (advBtn) {
+          const tx = state.transactions.find(t => t.id === advBtn.dataset.advanceTx);
+          if (!tx || tx.stage >= 3) return;
+          tx.stage += 1;
+          tx.delayNote = null;
+          if (tx.timeline[tx.stage]) {
+            tx.timeline[tx.stage].done = true;
+            tx.timeline[tx.stage].time = { 'zh-TW': '剛剛更新', en: 'Updated now', ja: 'たった今更新' };
+          }
+          if (tx.stage === 3) {
+            tx.statusKey = 'COMPLETED';
+            tx.etaDate = { 'zh-TW': '剛剛確認足額入帳銷帳', en: 'Settled just now', ja: 'たった今全額着金・消込完了' };
+            state.notifications.unshift({
+              id: `n-${Date.now()}`,
+              category: 'PROGRESS',
+              txId: tx.id,
+              unread: true,
+              time: 'Now',
+              title: {
+                'zh-TW': `金流進度：${tObj(tx.purpose)}已完成入帳`,
+                en: `Progress: ${tx.id} Completed`,
+                ja: `送金進捗：${tx.id} 完了`
+              },
+              body: {
+                'zh-TW': `${tx.id}（${tx.recipient}・${tx.currency} ${fmtNum(tx.targetAmount)}）已確認足額到帳並完成核銷。`,
+                en: `${tx.id} (${tx.recipient} · ${tx.currency} ${fmtNum(tx.targetAmount)}) has settled in full.`,
+                ja: `${tx.id}（${tx.recipient}・${tx.currency} ${fmtNum(tx.targetAmount)}）の全額着金・消込が完了しました。`
+              }
+            });
+            showToast(
+              tObj({ 'zh-TW': '交易已完成入帳', en: 'Transaction Completed', ja: '取引完了' }),
+              tObj({ 'zh-TW': `單號 ${tx.id} 已更新為已完成。`, en: `${tx.id} marked as completed.`, ja: `番号 ${tx.id} は完了に更新されました。` }),
+              'success'
+            );
+          } else {
+            tx.statusKey = 'PROCESSING';
+            state.notifications.unshift({
+              id: `n-${Date.now()}`,
+              category: 'PROGRESS',
+              txId: tx.id,
+              unread: true,
+              time: 'Now',
+              title: {
+                'zh-TW': `金流進度：${tx.id} 進入下一階段`,
+                en: `Progress: ${tx.id} Advanced`,
+                ja: `送金進捗：${tx.id} 次の段階へ`
+              },
+              body: {
+                'zh-TW': `${tx.id}（${tx.recipient}）目前已推進至「${tObj(tx.timeline[tx.stage].label)}」。`,
+                en: `${tx.id} (${tx.recipient}) moved to "${tObj(tx.timeline[tx.stage].label)}".`,
+                ja: `${tx.id}（${tx.recipient}）は「${tObj(tx.timeline[tx.stage].label)}」へ進みました。`
+              }
+            });
+          }
+          renderAll();
+          saveState();
+          return;
+        }
+        const recBtn = e.target.closest('.open-receipt-btn');
+        if (recBtn) {
+          openReceiptModal(recBtn.dataset.receiptTx);
+          return;
+        }
+        const scopedNotif = e.target.closest('.tx-scoped-notif');
+        if (scopedNotif) {
+          const n = state.notifications.find(item => item.id === scopedNotif.dataset.notifId);
+          if (n && n.unread) {
+            n.unread = false;
+            renderAll();
+            saveState();
+          }
+        }
+      });
+
+      // Module 4 Controls
+      document.getElementById('openBindBankModalBtn').addEventListener('click', () => {
+        document.getElementById('bindBankModal').classList.remove('hidden');
+      });
+      document.getElementById('closeBindBankModalBtn').addEventListener('click', () => {
+        document.getElementById('bindBankModal').classList.add('hidden');
+      });
+      document.getElementById('bindBankModal').addEventListener('click', e => {
+        if (e.target.id === 'bindBankModal') document.getElementById('bindBankModal').classList.add('hidden');
+      });
+      document.getElementById('confirmBindBankBtn').addEventListener('click', () => {
+        if (!document.getElementById('oauthConsentCheck').checked) {
+          showToast(
+            tObj({ 'zh-TW': '請勾選授權同意', en: 'Consent Required', ja: '同意が必要です' }),
+            tObj({ 'zh-TW': '需同意 Open Banking 唯讀授權方可連結銀行餘額。', en: 'Please agree to Open Banking read-only consent.', ja: 'Open Banking 読み取り専用権限に同意してください。' }),
+            'warn'
+          );
+          return;
+        }
+        const key = document.getElementById('oauthBankSelect').value;
+        const tpl = AVAILABLE_OAUTH_BANKS[key];
+        if (!tpl) return;
+        const exists = state.boundBanks.some(b => tObj(b.bankName) === tObj(tpl.bankName));
+        if (exists) {
+          showToast(
+            tObj({ 'zh-TW': '此銀行已綁定', en: 'Already Linked', ja: '連携済みです' }),
+            tObj({ 'zh-TW': `${tObj(tpl.bankName)} 已在您的授權清單中。`, en: `${tObj(tpl.bankName)} is already linked.`, ja: `${tObj(tpl.bankName)} は既に連携されています。` }),
+            'warn'
+          );
+          return;
+        }
+        state.boundBanks.push({
+          id: `bank-${Date.now()}`,
+          bankName: tpl.bankName,
+          accountLabel: tpl.accountLabel,
+          syncTime: { 'zh-TW': '剛剛 OAuth 唯讀同步', en: 'Synced via OAuth just now', ja: 'たった今 OAuth 同期済' },
+          balances: tpl.balances.map(x => Object.assign({}, x))
+        });
+        document.getElementById('bindBankModal').classList.add('hidden');
+        renderModule4();
+        refreshIcons();
+        saveState();
+        showToast(
+          tObj({ 'zh-TW': '銀行綁定成功', en: 'Bank Linked', ja: '銀行連携成功' }),
+          tObj({ 'zh-TW': `已透過 Open Banking 唯讀同步 ${tObj(tpl.bankName)} 帳戶餘額。`, en: `Synced ${tObj(tpl.bankName)} balances via Open Banking.`, ja: `Open Banking 経由で ${tObj(tpl.bankName)} の残高を同期しました。` }),
+          'success'
+        );
+      });
+
+      document.getElementById('addReserveItemBtn').addEventListener('click', () => {
+        const titleEl = document.getElementById('reserveTitleInput');
+        const cur = document.getElementById('reserveCurrencyInput').value;
+        const amt = Number(document.getElementById('reserveAmountInput').value);
+        if (!amt || amt <= 0) {
+          showToast(
+            tObj({ 'zh-TW': '請輸入有效金額', en: 'Invalid Amount', ja: '有効な金額を入力してください' }),
+            tObj({ 'zh-TW': '預留支出金額需大於 0。', en: 'Amount must be greater than 0.', ja: '金額は0より大きくしてください。' }),
+            'warn'
+          );
+          return;
+        }
+        state.reserveItems.unshift({
+          id: `res-${Date.now()}`,
+          title: titleEl.value.trim() || tObj({ 'zh-TW': '自訂預留支出項目', en: 'Custom Planned Expense', ja: 'カスタム予定支出' }),
+          currency: cur,
+          amount: amt,
+          checked: true
+        });
+        titleEl.value = '';
+        renderModule4();
+        saveState();
+      });
+
+      document.getElementById('alertCurrencySelect').addEventListener('change', e => {
+        state.alertPreviewCurrency = e.target.value;
+        const fx = FX_RATES[state.alertPreviewCurrency] || FX_RATES.USD;
+        document.getElementById('targetRateInput').value = (fx.spotSell * 0.994).toFixed(state.alertPreviewCurrency === 'JPY' ? 4 : 3);
+        renderRateAlertsSection();
+        saveState();
+      });
+
+      document.getElementById('addRateAlertBtn').addEventListener('click', () => {
+        const cur = document.getElementById('alertCurrencySelect').value;
+        const tRate = Number(document.getElementById('targetRateInput').value);
+        const noteEl = document.getElementById('targetRateNoteInput');
+        if (!tRate || tRate <= 0) return;
+        state.rateAlerts.unshift({
+          id: `ra-${Date.now()}`,
+          currency: cur,
+          targetRate: tRate,
+          note: noteEl.value.trim() || t('m4DefaultAlertNote'),
+          active: true,
+          triggered: false
+        });
+        noteEl.value = '';
+        renderRateAlertsSection();
+        saveState();
+        showToast(
+          tObj({ 'zh-TW': '已建立目標匯率提醒', en: 'Rate Alert Created', ja: '目標レート通知を作成' }),
+          tObj({ 'zh-TW': '達標時將推播至右上角鈴鐺「換匯計畫」分類。', en: 'You will be notified under FX Plan in the bell menu when reached.', ja: '目標到達時、右上の通知ベル「両替プラン」にお知らせします。' }),
+          'success'
+        );
+      });
+
+      document.getElementById('simulateRateHitBtn').addEventListener('click', () => {
+        const item = state.rateAlerts.find(r => r.active && !r.triggered) || state.rateAlerts[0];
+        if (!item) return;
+        item.triggered = true;
+        item.active = true;
+        const noteStr = tObj(item.note);
+        state.notifications.unshift({
+          id: `n-${Date.now()}`,
+          category: 'FX_PLAN',
+          txId: null,
+          unread: true,
+          time: 'Now',
+          title: {
+            'zh-TW': `換匯計畫達標：${item.currency}/TWD ≤ ${item.targetRate}`,
+            en: `FX Target Reached: ${item.currency}/TWD ≤ ${item.targetRate}`,
+            ja: `両替目標達成：${item.currency}/TWD ≤ ${item.targetRate}`
+          },
+          body: {
+            'zh-TW': `您設定的「${noteStr}」已達目標匯率，可趁低點先於網銀換匯存入外幣帳戶。`,
+            en: `Your FX plan "${noteStr}" reached the target rate. Convert via online banking now.`,
+            ja: `「${noteStr}」が目標レートに達しました。ネット銀行で外貨口座へ両替できます。`
+          }
+        });
+        renderAll();
+        saveState();
+        showToast(
+          tObj({ 'zh-TW': '換匯計畫到價推播', en: 'FX Rate Alert Triggered', ja: '目標レート到達通知' }),
+          tObj({ 'zh-TW': `${item.currency} 已達目標價，請點右上角小鈴鐺查看通知！`, en: `${item.currency} reached your target. Check the bell icon!`, ja: `${item.currency} が目標価格に達しました。右上のベルをご確認ください！` }),
+          'success'
+        );
+      });
+
+      document.getElementById('tab-budget').addEventListener('click', e => {
+        const unbindBtn = e.target.closest('.unbind-bank-btn');
+        if (unbindBtn) {
+          state.boundBanks = state.boundBanks.filter(b => b.id !== unbindBtn.dataset.unbindBank);
+          renderModule4();
+          saveState();
+          showToast(
+            tObj({ 'zh-TW': '已解除銀行綁定', en: 'Bank Unlinked', ja: '銀行連携を解除しました' }),
+            tObj({ 'zh-TW': '已撤銷該銀行之 Open Banking 唯讀授權憑證。', en: 'Revoked Open Banking read-only token for this bank.', ja: 'この銀行の Open Banking 読み取り権限を解除しました。' }),
+            'navy'
+          );
+          return;
+        }
+        const resChk = e.target.closest('.reserve-item-check');
+        if (resChk) {
+          const item = state.reserveItems.find(r => r.id === resChk.dataset.resId);
+          if (item) {
+            item.checked = resChk.checked;
+            renderModule4();
+            saveState();
+          }
+          return;
+        }
+        const delRes = e.target.closest('.del-res-btn');
+        if (delRes) {
+          state.reserveItems = state.reserveItems.filter(r => r.id !== delRes.dataset.delRes);
+          renderModule4();
+          saveState();
+          return;
+        }
+        const togRa = e.target.closest('.toggle-ra-check');
+        if (togRa) {
+          const i = state.rateAlerts.find(r => r.id === togRa.dataset.toggleRa);
+          if (i) { i.active = togRa.checked; renderRateAlertsSection(); saveState(); }
+          return;
+        }
+        const delRa = e.target.closest('.del-ra-btn');
+        if (delRa) {
+          state.rateAlerts = state.rateAlerts.filter(r => r.id !== delRa.dataset.delRa);
+          renderRateAlertsSection();
+          saveState();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyStaticTranslations();
+      initEventListeners();
+      syncFormInputsFromState();
+      switchTab(state.activeTab || 'recommend');
+    });
+  </script>
+</body>
+</html>
