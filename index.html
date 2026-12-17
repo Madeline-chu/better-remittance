@@ -1766,21 +1766,14 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem('better_sa_platform_v4');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.transactions && parsed.boundBanks && parsed.reserveItems) {
-            return Object.assign(createDefaultState(), parsed);
-          }
-        }
+        localStorage.removeItem('better_sa_platform_v4');
+        localStorage.removeItem('better_sa_platform_v3');
       } catch (err) {}
       return createDefaultState();
     }
 
     function saveState() {
-      try {
-        localStorage.setItem('better_sa_platform_v4', JSON.stringify(state));
-      } catch (err) {}
+      // Stateless prototype: always reset to default state on page load/refresh
     }
 
     function fmtNum(n, decimals = 0) {
